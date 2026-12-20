@@ -212,7 +212,7 @@ function applyKey(target,src,key){
 }
 
 /* ---------- 사다리 계산 ---------- */
-function endOf(rungs,c){for(let r=0;r<ROWS;r++){if(rungs[r]===c)c++;else if(rungs[r]===c-1)c--;}return c;}
+function endOf(rungs,c){for(let r=0;r<ROWS;r++){const g=rungs[r];if(g<0)continue;if(g===c)c++;else if(g===c-1)c--;}return c;}
 function normDraw(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.rungs)||!Array.isArray(d.bottoms)||d.rungs.length!==ROWS||d.bottoms.length!==N)return null;
   const rungs=d.rungs.map(x=>(Number.isInteger(x)&&x>=-1&&x<=N-2)?x:-1);
@@ -441,6 +441,7 @@ function pathOf(c){
   const pts=[[CX(c),Y0]];
   for(let r=0;r<ROWS;r++){
     const g=S.draw.rungs[r];
+    if(g<0)continue;
     if(g===c){pts.push([CX(c),RY(r)],[CX(c+1),RY(r)]);c++;}
     else if(g===c-1){pts.push([CX(c),RY(r)],[CX(c-1),RY(r)]);c--;}
   }
