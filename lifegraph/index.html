@@ -124,6 +124,8 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .numb button{border:0;background:none;width:36px;height:36px;font-size:1.15rem;cursor:pointer}
 .numb output{min-width:2.4rem;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .mini{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;color:var(--muted)}
+.modebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mini[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
 .eclose{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .eclose label{font-size:.85rem;color:var(--muted)}
 #storyEdit{display:flex;flex-direction:column;gap:10px}
@@ -149,7 +151,12 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
       <div id="storyBox" aria-live="polite"></div>
     </div>
     <div id="storyEdit" hidden>
-      <p class="hint">월과 점수(−5 힘듦 ~ +5 좋음)를 고르고 이야기를 적으면 그래프가 바로 바뀝니다. 같은 달에 두 개를 넣어도 됩니다.</p>
+      <div class="modebar" role="group" aria-label="점수 방식">
+        <span class="hint">점수 방식</span>
+        <button type="button" class="mini" id="modeLevel" aria-pressed="true">그때의 수준</button>
+        <button type="button" class="mini" id="modeDelta" aria-pressed="false">직전 대비 변화</button>
+      </div>
+      <p class="hint" id="modeHint"></p>
       <div id="evList"></div>
       <div class="acts"><button type="button" class="btn ghost" id="addEv">이야기 추가</button></div>
       <div class="eclose">
@@ -289,8 +296,9 @@ const when=e=>e.e?e.s+'~'+e.e+'월':e.s+'월';
 const signColor=v=>v>0?'var(--good)':v<0?'var(--bad)':'var(--muted)';
 function sortEv(a){return a.sort((p,q)=>p.s-q.s);}
 function normStory(d){
-  const o={events:[],close:{t:'',b:''}};
+  const o={events:[],close:{t:'',b:''},mode:'level'};
   if(!d||typeof d!=='object')return o;
+  if(d.mode==='delta')o.mode='delta';
   if(Array.isArray(d.events))for(const x of d.events.slice(0,20)){
     if(!x||typeof x!=='object')continue;
     const s=cint(x.s,1,12,1);let e=cint(x.e,0,12,0);if(e<=s)e=0;
@@ -458,29 +466,48 @@ function openViewer(i){
 const NS='http://www.w3.org/2000/svg';
 function el(name,attrs,style,text){const e=document.createElementNS(NS,name);for(const a in attrs)e.setAttribute(a,attrs[a]);if(style)for(const k in style)e.style[k]=style[k];if(text!=null)e.textContent=text;return e;}
 function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-function layout(evs){
-  const groups={};evs.forEach((e,k)=>{const key=e.s+'-'+e.e;(groups[key]=groups[key]||[]).push(k);});
-  const maxAbs=evs.reduce((a,e)=>Math.max(a,Math.abs(e.v)),0);
-  return {R:Math.min(5,Math.max(3,maxAbs+1)),items:evs.map((e,k)=>{const g=groups[e.s+'-'+e.e],j=g.indexOf(k),c=e.e?(e.s+e.e)/2:e.s;return {c:c+(j-(g.length-1)/2)*0.6,span:!!e.e&&g.length===1};})};
+function layout(st){
+  const evs=st.events,delta=st.mode==='delta',groups={};
+  evs.forEach((e,k)=>{const key=e.s+'-'+e.e;(groups[key]=groups[key]||[]).push(k);});
+  let acc=0;
+  const items=evs.map((e,k)=>{const g=groups[e.s+'-'+e.e],j=g.indexOf(k),c=e.e?(e.s+e.e)/2:e.s;acc=delta?acc+e.v:e.v;return {c:c+(j-(g.length-1)/2)*0.6,span:!!e.e&&g.length===1,level:acc};});
+  const maxAbs=items.reduce((a,it)=>Math.max(a,Math.abs(it.level)),0);
+  return {delta,items,R:delta?Math.max(3,maxAbs+1):Math.min(5,Math.max(3,maxAbs+1))};
+}
+/* 월·수준 좌표의 꺾은선. 변화 방식은 0에서 시작해 이야기마다 더하고, 이야기가 없는 달은 직전 수준을 유지한다 */
+function storyPath(st,lay){
+  const evs=st.events,verts=[],reach=[],dots=[];
+  if(lay.delta){
+    let px=0.5,pl=0;verts.push([px,pl]);
+    evs.forEach((e,k)=>{
+      const it=lay.items[k],x0=Math.max(px,it.span?e.s-0.2:it.c),rs=Math.max(px,x0-0.35);
+      if(rs>px)verts.push([rs,pl]);
+      verts.push([x0,it.level]);px=x0;
+      if(it.span){px=Math.max(px,e.e+0.2);verts.push([px,it.level]);}
+      reach[k]=verts.length-1;dots[k]=[it.c,it.level];pl=it.level;
+    });
+    if(evs.length&&px<12.4)verts.push([12.4,pl]);
+  }else evs.forEach((e,k)=>{
+    const it=lay.items[k];
+    if(it.span)verts.push([e.s-0.2,it.level],[e.e+0.2,it.level]);else verts.push([it.c,it.level]);
+    reach[k]=verts.length-1;dots[k]=[it.c,it.level];
+  });
+  return {verts,reach,dots};
 }
 function drawStory(animate){
   const svg=$('storyChart');svg.replaceChildren();G=null;
-  const evs=S.people[S.sel].story.events,color=CV[S.sel];
+  const st=S.people[S.sel].story,evs=st.events,color=CV[S.sel];
   const W=360,H=230,L=30,RR=12,T=20,B=26;
-  const lay=layout(evs),R=lay.R;
+  const lay=layout(st),R=lay.R,gs=R<=6?1:R<=12?2:5,ls=R<=3?1:R<=6?2:R<=12?4:10;
   const X=m=>L+(W-L-RR)*(m-0.5)/12,Y=v=>T+(H-T-B)*(R-v)/(2*R);
   for(let v=-R;v<=R;v++){
+    if(v%gs)continue;
     svg.append(el('line',{x1:L,x2:W-RR,y1:Y(v),y2:Y(v),'stroke-width':v===0?1.4:1,'stroke-dasharray':v===0?'':'2 4'},{stroke:v===0?'var(--muted)':'var(--line)'}));
-    if(R<=3||v%2===0)svg.append(el('text',{x:L-6,y:Y(v)+3.5,'text-anchor':'end','font-size':10},{fill:'var(--muted)'},fmt(v)));
+    if(v%ls===0)svg.append(el('text',{x:L-6,y:Y(v)+3.5,'text-anchor':'end','font-size':10},{fill:'var(--muted)'},fmt(v)));
   }
   for(let m=1;m<=12;m++)svg.append(el('text',{x:X(m),y:H-8,'text-anchor':'middle','font-size':10},{fill:'var(--muted)'},m+(m===12?'월':'')));
   if(!evs.length){svg.append(el('text',{x:(L+W-RR)/2,y:Y(R/2),'text-anchor':'middle','font-size':12},{fill:'var(--muted)'},'아래에서 이야기를 추가하면 그래프가 그려집니다'));return;}
-  const verts=[],reach=[],dots=[];
-  evs.forEach((e,k)=>{
-    const it=lay.items[k],y=Y(e.v);
-    if(it.span)verts.push([X(e.s-0.2),y],[X(e.e+0.2),y]);else verts.push([X(it.c),y]);
-    reach[k]=verts.length-1;dots[k]=[X(it.c),y];
-  });
+  const tr=storyPath(st,lay),verts=tr.verts.map(q=>[X(q[0]),Y(q[1])]),reach=tr.reach,dots=tr.dots.map(q=>[X(q[0]),Y(q[1])]);
   const cumV=[0];for(let i=1;i<verts.length;i++)cumV[i]=cumV[i-1]+Math.hypot(verts[i][0]-verts[i-1][0],verts[i][1]-verts[i-1][1]);
   const total=Math.max(cumV[cumV.length-1],0.01);
   const P=verts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1));
@@ -495,7 +522,7 @@ function drawStory(animate){
   svg.append(aP,aN,line,ring);
   const pts=evs.map((e,k)=>{
     const [cx,cy]=dots[k];
-    const g=el('g',{class:'pt'+(animate?' in':''),tabindex:0,role:'button','aria-label':when(e)+', '+fmt(e.v)+', '+(e.t||'제목 없음')});
+    const g=el('g',{class:'pt'+(animate?' in':''),tabindex:0,role:'button','aria-label':when(e)+', '+fmt(e.v)+(lay.delta?', 누적 '+fmt(lay.items[k].level):'')+', '+(e.t||'제목 없음')});
     g.style.setProperty('--k',k);
     g.append(el('circle',{cx,cy,r:15,fill:'transparent'}),
       el('circle',{cx,cy,r:6.5,'stroke-width':2,class:'dot'},{fill:signColor(e.v),stroke:'var(--surface)'}),
@@ -514,7 +541,7 @@ function storySteps(){
   return {st,n,hasClose,last:n-1+(hasClose?1:0)};
 }
 function applyStep(){
-  const {st,n,hasClose,last}=storySteps();
+  const {st,n,hasClose,last}=storySteps(),lay=layout(st);
   if(step>last)step=last;if(n===0)step=-1;
   const isEv=step>=0&&step<n;
   if(G){
@@ -544,6 +571,7 @@ function applyStep(){
   }else if(isEv){
     const e=st.events[step],c=mk('div','scard');c.style.setProperty('--sc',signColor(e.v));
     const meta=mk('div','smeta');meta.append(mk('span',null,when(e)),mk('span','chip',fmt(e.v)));
+    if(lay.delta)meta.append(mk('span',null,'직전 대비 · 지금 수준 '+fmt(lay.items[step].level)));
     c.append(meta,mk('h3',null,e.t||'제목 없음'));if(e.b)c.append(mk('p',null,e.b));
     box.append(c);
   }else{
@@ -608,7 +636,13 @@ function buildEditor(){
     row.append(line,ti,tb);list.append(row);
   });
   $('closeT').value=st.close.t;$('closeB').value=st.close.b;
+  const delta=st.mode==='delta';
+  $('modeLevel').setAttribute('aria-pressed',String(!delta));$('modeDelta').setAttribute('aria-pressed',String(delta));
+  $('modeHint').textContent=delta
+    ?'점수는 직전보다 얼마나 오르내렸는지입니다(−5 ~ +5). 0에서 시작해 차례로 더해지고, 이야기가 없는 달은 직전 수준이 그대로 유지됩니다.'
+    :'점수는 그때의 수준입니다(−5 힘듦 ~ +5 좋음). 월과 점수를 고르고 이야기를 적으면 그래프가 바로 바뀝니다. 같은 달에 두 개를 넣어도 됩니다.';
 }
+function setMode(m){const st=S.people[S.sel].story;if(st.mode===m)return;st.mode=m;storyEdited(true);buildEditor();}
 function enterEdit(){
   editing=true;step=-1;
   const st=S.people[S.sel].story;if(!st.events.length)st.events.push({s:1,e:0,v:0,t:'',b:''});
@@ -624,19 +658,19 @@ function exitEdit(){
 
 /* ---------- 함께 보기 ---------- */
 function miniGraph(i){
-  const evs=S.people[i].story.events,lay=layout(evs),R=lay.R,W=120,H=90;
+  const st=S.people[i].story,lay=layout(st),R=lay.R,W=120,H=90;
   const X=m=>6+(W-12)*(m-0.5)/12,Y=v=>10+(H-20)*(R-v)/(2*R);
   const svg=el('svg',{viewBox:'0 0 120 90',width:'100%',height:'100%','aria-hidden':'true'});
   svg.append(el('line',{x1:6,x2:W-6,y1:Y(0),y2:Y(0),'stroke-width':1},{stroke:'var(--muted)'}));
-  const P=evs.map((e,k)=>[X(lay.items[k].c),Y(e.v)]);
-  if(P.length>1)svg.append(el('polyline',{points:P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none','stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round'},{stroke:CV[i]}));
-  P.forEach((p,k)=>svg.append(el('circle',{cx:p[0],cy:p[1],r:2.8},{fill:signColor(evs[k].v)})));
+  const tr=storyPath(st,lay),P=tr.verts.map(q=>[X(q[0]),Y(q[1])]);
+  if(P.length>1)svg.append(el('polyline',{points:P.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '),fill:'none','stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round'},{stroke:CV[i]}));
+  tr.dots.forEach((q,k)=>svg.append(el('circle',{cx:X(q[0]),cy:Y(q[1]),r:2.8},{fill:signColor(st.events[k].v)})));
   return svg;
 }
 function paintThumbs(){
   for(let i=0;i<N;i++){
     const pic=$('tp'+i),has=S.people[i].story.events.length>0;
-    const sig=imgs[i].data?'i'+imgs[i].data.length+imgs[i].at:has?'s'+JSON.stringify(S.people[i].story.events.map(e=>[e.s,e.e,e.v])):'';
+    const sig=imgs[i].data?'i'+imgs[i].data.length+imgs[i].at:has?'s'+S.people[i].story.mode+JSON.stringify(S.people[i].story.events.map(e=>[e.s,e.e,e.v])):'';
     if(sig===thumbSig[i])continue;thumbSig[i]=sig;pic.replaceChildren();
     if(imgs[i].data){const t=document.createElement('img');t.alt='';t.src=imgs[i].data;pic.append(t);}
     else if(has)pic.append(miniGraph(i));
@@ -735,7 +769,7 @@ function startTrace(i){
     const line=pathEl(i,pts);line.style.strokeDasharray=total.toFixed(1);line.style.strokeDashoffset=total.toFixed(1);
     const dot=el('circle',{cx:pts[0][0],cy:pts[0][1],r:8,'stroke-width':3},{fill:CV[i],stroke:'var(--surface)'});
     svg.append(line,dot);
-    const T=Math.max(1800,total*5),t0=performance.now();
+    const T=Math.max(1800,total*5)/1.2,t0=performance.now();
     const frame=now=>{
       if(animating!==i)return;
       const p=Math.min(1,(now-t0)/T),d=total*p,xy=pointAt(pts,d);
@@ -812,6 +846,8 @@ function build(){
   });
   $('closeT').addEventListener('input',e=>{S.people[S.sel].story.close.t=e.target.value.slice(0,40);storyEdited(false);});
   $('closeB').addEventListener('input',e=>{S.people[S.sel].story.close.b=e.target.value.slice(0,1200);storyEdited(false);});
+  $('modeLevel').addEventListener('click',()=>setMode('level'));
+  $('modeDelta').addEventListener('click',()=>setMode('delta'));
   $('mkLadder').addEventListener('click',newDraw);
   arm($('redraw'),'사다리 다시 만들기','한 번 더 누르면 새로 만듭니다',newDraw);
   $('showAll').addEventListener('click',()=>{
