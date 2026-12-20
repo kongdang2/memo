@@ -324,6 +324,8 @@ function openViewer(i){
 }
 
 /* ---------- 화면 ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(name,attrs,style,text){const e=document.createElementNS(NS,name);for(const a in attrs)e.setAttribute(a,attrs[a]);if(style)for(const k in style)e.style[k]=style[k];if(text!=null)e.textContent=text;return e;}
 function build(){
   for(let i=0;i<N;i++){
     $('tab'+i).addEventListener('click',()=>{S.sel=i;delArmed=false;renderAll();});
