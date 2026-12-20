@@ -96,7 +96,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .area{transition:opacity .6s ease}
 .pt{cursor:pointer;transition:opacity .35s ease;outline:none}
 .pt.dim{opacity:.2}
-.pt.in{transform-box:fill-box;transform-origin:center;animation:pop .45s ease both;animation-delay:calc(var(--k)*110ms + 200ms)}
+.pt.in{transform-box:fill-box;transform-origin:center;animation:pop .45s ease backwards;animation-delay:calc(var(--k)*110ms + 200ms)}
 .pt.act .dot{stroke:var(--ink)}
 .pt:focus-visible .dot{stroke:var(--accent);stroke-width:3}
 .ring{transform-box:fill-box;transform-origin:center;animation:ringp 1.5s ease-out infinite}
