@@ -51,6 +51,16 @@ svg.chart{width:100%;height:auto;display:block}
 </header>
 
 <style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nav button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px;cursor:pointer;font-weight:600;color:var(--muted)}
+.nav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+</style>
+<nav class="nav" aria-label="메뉴">
+  <button type="button" id="navGraph" aria-pressed="true">인생 그래프</button>
+  <button type="button" id="navLadder" aria-pressed="false">사다리</button>
+</nav>
+
+<style>
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tab{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.9rem;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
 .tab i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
@@ -62,7 +72,7 @@ svg.chart{width:100%;height:auto;display:block}
 .photo.has{border-style:solid;padding:0;overflow:hidden;cursor:zoom-in;background:#fff}
 .photo img{max-width:100%;display:block;max-height:70vh}
 </style>
-<section class="card" id="mineCard" aria-labelledby="h-mine">
+<section class="card v-graph" id="mineCard" aria-labelledby="h-mine">
   <h2 id="h-mine">누구의 그래프인가요</h2>
   <div class="tabs" role="group" aria-label="사람 선택">
     <button class="tab" id="tab0" style="--pc:var(--c1)" aria-pressed="true"><i></i><span id="tn0">멤버 1</span></button>
@@ -82,25 +92,6 @@ svg.chart{width:100%;height:auto;display:block}
   </div>
 </section>
 
-<style>
-details.card>summary{cursor:pointer;font-family:var(--display);font-size:1.2rem;list-style-position:outside;margin-left:1.1rem}
-.rows{display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:2.6rem 1fr 2.4rem 2rem;align-items:center;gap:6px 8px;padding:10px 0;border-top:1px solid var(--line)}
-.mo{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.row input[type=range]{width:100%;min-width:0;accent-color:var(--pc);height:28px;margin:0}
-.val{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-.val.pos{color:var(--good)}.val.neg{color:var(--bad)}
-.clr{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;line-height:1;padding:4px;border-radius:6px}
-.clr.off{visibility:hidden}
-.note{grid-column:1/-1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;min-width:0;width:100%}
-@media (min-width:640px){.row{grid-template-columns:2.6rem 200px 2.4rem 2rem 1fr}.note{grid-column:auto}}
-</style>
-<details class="card" id="monthCard">
-  <summary>앱에서 직접 그리기 (선택)</summary>
-  <p class="hint">종이 대신 여기서 그려도 됩니다. 월별로 −5(힘듦)부터 +5(좋음)까지 매기고 한 줄 메모를 남기세요.</p>
-  <svg class="chart" id="chartOne" viewBox="0 0 340 190" role="img" aria-label="선택한 사람의 월별 인생 그래프"></svg>
-  <div class="rows" id="rows"></div>
-</details>
 
 <style>
 .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -112,7 +103,7 @@ details.card>summary{cursor:pointer;font-family:var(--display);font-size:1.2rem;
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:14px;height:3px;border-radius:2px;background:var(--pc)}
 </style>
-<section class="card" aria-labelledby="h-all">
+<section class="card v-graph" aria-labelledby="h-all">
   <h2 id="h-all">네 사람 함께 보기</h2>
   <p class="hint">사진을 누르면 크게 보입니다.</p>
   <div class="gallery">
@@ -120,15 +111,6 @@ details.card>summary{cursor:pointer;font-family:var(--display);font-size:1.2rem;
     <button type="button" class="thumb" id="th1" style="--pc:var(--c2)"><span class="pic" id="tp1">사진 없음</span><b id="tb1">멤버 2</b></button>
     <button type="button" class="thumb" id="th2" style="--pc:var(--c3)"><span class="pic" id="tp2">사진 없음</span><b id="tb2">멤버 3</b></button>
     <button type="button" class="thumb" id="th3" style="--pc:var(--c4)"><span class="pic" id="tp3">사진 없음</span><b id="tb3">멤버 4</b></button>
-  </div>
-  <div id="allChartWrap" hidden>
-    <svg class="chart" id="chartAll" viewBox="0 0 340 190" role="img" aria-label="앱에서 그린 그래프를 겹쳐 본 그림"></svg>
-    <div class="legend">
-      <span style="--pc:var(--c1)"><i></i><b id="lg0">멤버 1</b></span>
-      <span style="--pc:var(--c2)"><i></i><b id="lg1">멤버 2</b></span>
-      <span style="--pc:var(--c3)"><i></i><b id="lg2">멤버 3</b></span>
-      <span style="--pc:var(--c4)"><i></i><b id="lg3">멤버 4</b></span>
-    </div>
   </div>
 </section>
 
@@ -142,7 +124,7 @@ details.card>summary{cursor:pointer;font-family:var(--display);font-size:1.2rem;
 .results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .results li{border-left:4px solid var(--pc);padding:4px 10px;background:var(--bg);border-radius:6px;font-size:.95rem}
 </style>
-<section class="card" aria-labelledby="h-draw">
+<section class="card v-ladder" aria-labelledby="h-draw" hidden>
   <h2 id="h-draw">책 줄 상대 사다리타기</h2>
   <div id="ladNone" style="display:flex;flex-direction:column;gap:12px">
     <p class="hint">그래프를 다 공유한 뒤에 만드세요. 네 사람이 각자 책을 줄 상대를 한 명씩 받고, 자기 자신은 나오지 않습니다.</p>
@@ -341,50 +323,8 @@ function openViewer(i){
   const v=$('viewer'); if(v.showModal)v.showModal(); else v.setAttribute('open','');
 }
 
-/* ---------- 그래프 ---------- */
-const NS='http://www.w3.org/2000/svg', W=340,H=190,L=28,R=8,T=10,B=24;
-const X=k=>L+(W-L-R)*k/(M-1), Y=v=>T+(H-T-B)*(5-v)/10;
-function el(name,attrs,style,text){const e=document.createElementNS(NS,name);for(const a in attrs)e.setAttribute(a,attrs[a]);if(style)for(const s in style)e.style[s]=style[s];if(text!=null)e.textContent=text;return e;}
-function frame(svg){
-  svg.replaceChildren();
-  for(const v of [5,2.5,0,-2.5,-5])svg.append(el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),'stroke-width':v===0?1.2:1,'stroke-dasharray':v===0?'':'2 3'},{stroke:v===0?'var(--muted)':'var(--line)'}));
-  for(const [v,t] of [[5,'+5'],[0,'0'],[-5,'−5']])svg.append(el('text',{x:L-6,y:Y(v)+3,'text-anchor':'end','font-size':9},{fill:'var(--muted)'},t));
-  for(let k=0;k<M;k++)svg.append(el('text',{x:X(k),y:H-8,'text-anchor':'middle','font-size':9},{fill:'var(--muted)'},(k+1)+(k===M-1?'월':'')));
-}
-function series(svg,v,color,fill){
-  const pts=[]; for(let k=0;k<M;k++)if(v[k]!=null)pts.push([X(k),Y(v[k])]);
-  if(!pts.length)return 0;
-  const str=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1));
-  if(fill&&pts.length>1)svg.append(el('path',{d:'M'+str.join(' L')+' L'+pts[pts.length-1][0].toFixed(1)+','+Y(0)+' L'+pts[0][0].toFixed(1)+','+Y(0)+' Z','fill-opacity':.13},{fill:color}));
-  if(pts.length>1)svg.append(el('polyline',{points:str.join(' '),fill:'none','stroke-width':fill?2.4:2,'stroke-linejoin':'round','stroke-linecap':'round'},{stroke:color}));
-  for(const p of pts)svg.append(el('circle',{cx:p[0],cy:p[1],r:fill?3.4:2.6,'stroke-width':1.5},{fill:color,stroke:'var(--surface)'}));
-  return pts.length;
-}
-function renderCharts(){
-  const one=$('chartOne'); frame(one);
-  if(!series(one,S.people[S.sel].v,CV[S.sel],true))one.append(el('text',{x:(L+W-R)/2,y:Y(2.5)+14,'text-anchor':'middle','font-size':11},{fill:'var(--muted)'},'아래에서 월별 점수를 넣으면 그래프가 그려집니다'));
-  const all=$('chartAll'); frame(all); let n=0;
-  S.people.forEach((p,i)=>{n+=series(all,p.v,CV[i],false);});
-  $('allChartWrap').hidden=!n;
-}
-
-/* ---------- 월별 입력 ---------- */
-const fmt=v=>v==null?'–':v>0?'+'+v:v<0?'−'+(-v):'0';
+/* ---------- 화면 ---------- */
 function build(){
-  const rows=$('rows');
-  for(let k=0;k<M;k++){
-    const row=document.createElement('div'); row.className='row';
-    const lab=document.createElement('label'); lab.className='mo'; lab.htmlFor='s'+k; lab.textContent=(k+1)+'월';
-    const sl=document.createElement('input'); sl.type='range'; sl.id='s'+k; sl.min=-5; sl.max=5; sl.step=1; sl.value=0;
-    const out=document.createElement('output'); out.className='val'; out.id='o'+k; out.htmlFor='s'+k; out.textContent='–';
-    const x=document.createElement('button'); x.type='button'; x.className='clr off'; x.id='x'+k; x.textContent='×'; x.setAttribute('aria-label',(k+1)+'월 점수 지우기');
-    const tx=document.createElement('input'); tx.type='text'; tx.className='note'; tx.id='t'+k; tx.maxLength=60; tx.placeholder='무슨 일이 있었나요?'; tx.autocomplete='off'; tx.setAttribute('aria-label',(k+1)+'월 메모');
-    const setV=()=>{const v=Number(sl.value); if(S.people[S.sel].v[k]===v)return; S.people[S.sel].v[k]=v; edit('v'+k); paintVal(k); renderCharts();};
-    sl.addEventListener('input',setV); sl.addEventListener('click',setV);
-    x.addEventListener('click',()=>{S.people[S.sel].v[k]=null; sl.value=0; edit('v'+k); paintVal(k); renderCharts();});
-    tx.addEventListener('input',()=>{S.people[S.sel].n[k]=tx.value.slice(0,60); edit('n'+k);});
-    row.append(lab,sl,out,x,tx); rows.append(row);
-  }
   for(let i=0;i<N;i++){
     $('tab'+i).addEventListener('click',()=>{S.sel=i;delArmed=false;renderAll();});
     $('th'+i).addEventListener('click',()=>{if(imgs[i].data)openViewer(i);else{S.sel=i;renderAll();$('mineCard').scrollIntoView({behavior:'smooth',block:'start'});}});
@@ -402,6 +342,8 @@ function build(){
   $('photoBox').addEventListener('click',()=>openViewer(S.sel));
   $('vClose').addEventListener('click',()=>$('viewer').close());
   $('mkLadder').addEventListener('click',newDraw);
+  $('navGraph').addEventListener('click',()=>setView('graph'));
+  $('navLadder').addEventListener('click',()=>setView('ladder'));
   $('redraw').addEventListener('click',()=>{
     if(armed){newDraw();return;}
     armed=true; clearTimeout(armTimer); armTimer=setTimeout(()=>{armed=false;paintLadderLabels();},4000); paintLadderLabels();
@@ -412,27 +354,24 @@ function build(){
     renderLadder();
   });
 }
-function paintVal(k){
-  const v=S.people[S.sel].v[k], o=$('o'+k);
-  o.textContent=fmt(v); o.className='val'+(v>0?' pos':v<0?' neg':''); $('x'+k).classList.toggle('off',v==null);
-}
 function paintNames(){
   S.people.forEach((p,i)=>{
-    $('tn'+i).textContent=p.name; $('lg'+i).textContent=p.name; $('tb'+i).textContent=p.name; $('lt'+i).textContent=p.name;
+    $('tn'+i).textContent=p.name; $('tb'+i).textContent=p.name; $('lt'+i).textContent=p.name;
     $('tab'+i).setAttribute('aria-pressed',String(i===S.sel));
   });
   paintLadderLabels();
 }
 function fillFields(){
-  const p=S.people[S.sel], a=document.activeElement;
-  $('monthCard').style.setProperty('--pc',CV[S.sel]);
-  const ni=$('nameInput'); if(a!==ni)ni.value=/^멤버 \d$/.test(p.name)?'':p.name; ni.placeholder='멤버 '+(S.sel+1);
-  for(let k=0;k<M;k++){
-    const sl=$('s'+k), tx=$('t'+k);
-    if(a!==sl)sl.value=p.v[k]==null?0:p.v[k];
-    if(a!==tx)tx.value=p.n[k];
-    paintVal(k);
-  }
+  const p=S.people[S.sel], ni=$('nameInput');
+  if(document.activeElement!==ni)ni.value=/^멤버 \d$/.test(p.name)?'':p.name;
+  ni.placeholder='멤버 '+(S.sel+1);
+}
+function setView(v){
+  document.querySelectorAll('.v-graph').forEach(e=>{e.hidden=v!=='graph';});
+  document.querySelectorAll('.v-ladder').forEach(e=>{e.hidden=v!=='ladder';});
+  $('navGraph').setAttribute('aria-pressed',String(v==='graph'));
+  $('navLadder').setAttribute('aria-pressed',String(v==='ladder'));
+  scrollTo(0,0);
 }
 
 /* ---------- 사다리 그리기 ---------- */
@@ -500,7 +439,7 @@ async function newDraw(){
   drawBusy=false;
 }
 
-function renderAll(){paintNames();fillFields();renderCharts();paintPhotos();}
+function renderAll(){paintNames();fillFields();paintPhotos();}
 
 build(); renderAll(); renderLadder();
 if(!CODE)setStatus('fail','초대 링크로 열어 주세요. 주소 끝에 방 코드가 있어야 합니다.');
