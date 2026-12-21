@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pw1AfKC9XweuqkUiAJKokDh/cDc47dSi86aR/AGfJmg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://vowvnkxqzmizicvubipy.supabase.co; media-src https://vowvnkxqzmizicvubipy.supabase.co; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4ANIwuXJ2X+B1Yx18GYo4flgccvHE4AwFuVNu9Tu5hs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://vowvnkxqzmizicvubipy.supabase.co; media-src https://vowvnkxqzmizicvubipy.supabase.co; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>인생 그래프와 책 사다리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -299,11 +299,21 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .results li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);padding:8px 12px;background:var(--bg);border-radius:10px;animation:rise .35s ease both}
 .results .who{font-weight:600;color:var(--pc)}
 .results .arrow{color:var(--muted)}
+.fixcard{border:2px solid var(--good);background:var(--goodbg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.fixcard .fh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fixcard .fh b{color:var(--goodtx);font-size:1.02rem}
+.fixcard .fh span{font-size:.8rem;color:var(--muted)}
+.fixcard .results li{background:var(--surface)}
 </style>
 <section class="card" aria-labelledby="h-draw">
   <div class="rowhead">
     <h2 id="h-draw">책 줄 상대 사다리타기</h2>
     <span class="badge">본인 제외</span>
+  </div>
+  <div class="fixcard" id="fixCard" hidden>
+    <div class="fh"><b>확정된 결과</b><span id="fixAt"></span></div>
+    <ul class="results" id="fixList"></ul>
+    <p class="hint" style="font-size:.82rem">사다리를 다시 만들어 타도 이 결과는 그대로 남습니다. 바꾸려면 새 사다리를 모두 탄 뒤 ‘이 결과로 확정’을 누르세요.</p>
   </div>
   <div id="ladNone" style="display:flex;flex-direction:column;gap:12px">
     <p class="hint">그래프를 다 공유한 뒤에 만드세요. 네 사람이 책을 줄 상대를 한 명씩 받고, 자기 자신은 절대 나오지 않습니다.</p>
@@ -324,6 +334,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
     <ul class="results" id="results"></ul>
     <div class="acts">
       <button type="button" class="btn" id="showAll">한 번에 모두 타기</button>
+      <button type="button" class="btn" id="fixBtn" hidden>이 결과로 확정</button>
       <button type="button" class="btn ghost" id="redraw">사다리 다시 만들기</button>
     </div>
   </div>
@@ -471,7 +482,14 @@ function makeDraw(){
 }
 
 /* ---------- 상태 ---------- */
-const S={sel:0,people:[0,1,2,3].map(blank),draw:null,drawAt:null};
+const S={sel:0,people:[0,1,2,3].map(blank),draw:null,drawAt:null,fixed:null,fixedAt:null};
+/* 확정된 결과: 주는 사람 순서대로 받는 사람 번호. 자기 자신이 없고 겹치지 않아야 한다 */
+function normFixed(f){
+  if(!Array.isArray(f)||f.length!==N)return null;
+  const seen=new Set();
+  for(let k=0;k<N;k++){const v=f[k];if(!Number.isInteger(v)||v<0||v>=N||v===k||seen.has(v))return null;seen.add(v);}
+  return f.slice();
+}
 const imgs=[0,1,2,3].map(()=>({at:null,data:null}));
 const busyImg=[false,false,false,false];
 const vis=[null,null,null,null];
@@ -536,6 +554,7 @@ async function poll(){
       const at=typeof d.draw_at==='string'?d.draw_at:null;
       if(at!==S.drawAt){S.drawAt=at;S.draw=normDraw(d.draw);shown.clear();stopAnim();uncovered=false;fresh=!first;renderLadder();}
     }
+    if(!fixBusy){const fa=typeof d.fixed_at==='string'?d.fixed_at:null;if(fa!==S.fixedAt||first){S.fixedAt=fa;S.fixed=normFixed(d.fixed);paintFixed();}}
     if(first){loaded=true;setStatus('ok','연결됐습니다. 네 사람이 같은 내용을 봅니다.');}
     else if($('status').dataset.s==='fail')setStatus('ok','다시 연결됐습니다.');
     renderAll();
@@ -1155,10 +1174,11 @@ function paintLadderLabels(){
     const b=$('lt'+i);b.textContent=S.people[i].name;
     b.classList.toggle('done',shown.has(i));b.classList.toggle('run',animating===i);
   }
-  if(!S.draw)return;
+  if(!S.draw){paintFixed();return;}
   const all=[0,1,2,3].every(i=>shown.has(i));
   $('showAll').textContent=all?'모두 가리기':'한 번에 모두 타기';
   $('showAll').disabled=animating>=0;
+  paintFixed();
   const got={};for(const i of shown)got[pathPts(i).end]=i;
   for(let c=0;c<N;c++){
     const box=$('lb'+c);box.replaceChildren();
@@ -1178,6 +1198,30 @@ function paintLadderLabels(){
       ul.append(li);
     }
   }
+}
+let fixBusy=false;
+const drawResult=()=>S.draw?[0,1,2,3].map(i=>S.draw.bottoms[endOf(S.draw.rungs,i)]):null;
+function paintFixed(){
+  const f=S.fixed,card=$('fixCard');card.hidden=!f;
+  if(f){
+    const ul=$('fixList'),sig=f.join()+'|'+S.people.map(p=>p.name).join();
+    if(ul.dataset.sig!==sig){
+      ul.dataset.sig=sig;ul.replaceChildren();
+      f.forEach((to,i)=>{const li=document.createElement('li');li.style.setProperty('--pc',CV[i]);li.style.animation='none';
+        li.append(mk('span','who',S.people[i].name),mk('span','arrow','→'),mk('b',null,S.people[to].name),mk('span',null,'님에게 책을 줍니다'));ul.append(li);});
+    }
+    let t='';try{if(S.fixedAt&&S.fixedAt!=='local'){const d=new Date(S.fixedAt);t=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' 확정';}}catch(e){}
+    $('fixAt').textContent=t;
+  }
+  const r=drawResult(),all=!!S.draw&&[0,1,2,3].every(i=>shown.has(i))&&animating<0;
+  $('fixBtn').hidden=!(all&&r&&(!f||r.join()!==f.join()));
+}
+async function fixDraw(){
+  const r=normFixed(drawResult());if(!r||!loaded)return;
+  const old=[S.fixed,S.fixedAt];fixBusy=true;S.fixed=r;S.fixedAt='local';paintFixed();
+  try{const t=await rpc('lg_set_fixed',{p_code:CODE,p_fixed:r});if(typeof t==='string')S.fixedAt=t;paintFixed();setStatus('ok','이 결과로 확정했습니다. 네 사람 화면에 같은 결과가 나옵니다.');$('fixCard').scrollIntoView({behavior:'smooth',block:'start'});}
+  catch(e){[S.fixed,S.fixedAt]=old;paintFixed();setStatus('fail','확정하지 못했습니다. 인터넷 연결을 확인해 주세요.');}
+  fixBusy=false;
 }
 function stopAnim(){cancelAnimationFrame(animRaf);clearTimeout(animTimer);animating=-1;queue=[];}
 function nextInQueue(){
@@ -1322,6 +1366,7 @@ function build(){
   $('modeDelta').addEventListener('click',()=>setMode('delta'));
   $('mkLadder').addEventListener('click',newDraw);
   arm($('redraw'),'사다리 다시 만들기','한 번 더 누르면 새로 만듭니다',newDraw);
+  arm($('fixBtn'),'이 결과로 확정','한 번 더 누르면 확정 결과를 바꿉니다',fixDraw);
   $('showAll').addEventListener('click',()=>{
     if(!S.draw||animating>=0)return;
     if([0,1,2,3].every(i=>shown.has(i))){shown.clear();renderLadder();return;}
