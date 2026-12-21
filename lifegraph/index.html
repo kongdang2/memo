@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1TnwGuyCFjvBWv8ldzEXEEEbcohbHOkdkJgBZNSEsqE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XKojrHi0l+M5TTwjfJ4qrPFGjeYCNpa+t+NaNbRuKf4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>인생 그래프와 책 사다리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* 상단 메뉴로 두 화면 전환 — 인생 그래프(사람 선택 → 스토리 그래프 → 손그림 사진 → 함께 보기) / 사다리 */
-:root{--bg:#F2F4F8;--surface:#FFFFFF;--ink:#1A2233;--muted:#5E6A7D;--line:#DDE2EA;--rail:#D3DAE6;--accent:#2F4BD8;--good:#1F8F5F;--bad:#C9432B;--onpc:#FFFFFF;
+/* 상단 메뉴로 두 화면 전환 — 인생 그래프(사람 선택 → 한 해의 흐름 카드: 사진 또는 그래프 → 요약 → 이야기 칩과 카드 → 함께 보기) / 사다리 */
+:root{--bg:#F2F4F8;--surface:#FFFFFF;--ink:#1A2233;--muted:#5E6A7D;--line:#DDE2EA;--rail:#D3DAE6;--accent:#2F4BD8;--good:#1F8F5F;--bad:#C9432B;--goodtx:#157347;--badtx:#B5381F;--goodbg:#E3F3EB;--badbg:#FBE9E5;--zerobg:#EDF0F5;--onpc:#FFFFFF;
 --c1:#2F6BDE;--c2:#D9502F;--c3:#1F8F5F;--c4:#7A48CC;
 --display:"Gowun Dodum","IBM Plex Sans KR",system-ui,sans-serif;--body:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12161D;--surface:#1B212B;--ink:#E8ECF2;--muted:#9AA5B5;--line:#2C3542;--rail:#364154;--accent:#8FA6FF;--good:#4CC38A;--bad:#FF8A6B;--onpc:#12161D;--c1:#6FA0FF;--c2:#FF8A6B;--c3:#4CC38A;--c4:#B08BFF}}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12161D;--surface:#1B212B;--ink:#E8ECF2;--muted:#9AA5B5;--line:#2C3542;--rail:#364154;--accent:#8FA6FF;--good:#4CC38A;--bad:#FF8A6B;--goodtx:#7BE0AE;--badtx:#FF9E85;--goodbg:#173D2E;--badbg:#45211A;--zerobg:#2A3340;--onpc:#12161D;--c1:#6FA0FF;--c2:#FF8A6B;--c3:#4CC38A;--c4:#B08BFF}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body)}
 main{max-width:720px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 h2{font-size:1.2rem}
-.view{display:flex;flex-direction:column;gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.view{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hint{margin:0;color:var(--muted);font-size:.92rem}
-.btn{border:1px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;text-align:center}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:12px;padding:10px 16px;min-height:46px;cursor:pointer;font-weight:600;text-align:center;display:inline-flex;align-items:center;justify-content:center}
 .btn.ghost{background:none;color:var(--accent)}
-.btn.sm{padding:6px 12px;font-size:.88rem}
+.btn.sm{padding:6px 12px;min-height:44px;font-size:.88rem}
 .btn:disabled{opacity:.4;cursor:default}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .rowhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -42,9 +42,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 .top p{margin:0}
 .eyebrow{font-size:.8rem;color:var(--muted);letter-spacing:.04em}
-.top h1{font-size:1.7rem;line-height:1.3}
-.lead{color:var(--muted);font-size:.95rem;margin-top:4px!important}
-.status{font-size:.82rem;color:var(--muted);display:flex;gap:8px;align-items:center;margin-top:8px!important}
+.top h1{font-size:1.5rem;line-height:1.3}
+.status{font-size:.82rem;color:var(--muted);display:flex;gap:8px;align-items:center;margin-top:6px!important}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .status[data-s="ok"] i{background:var(--good)}
 .status[data-s="fail"] i{background:var(--bad)}
@@ -52,7 +51,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 <header class="top">
   <p class="eyebrow">멘토링 · 2026 돌아보기</p>
   <h1>인생 그래프와 책 사다리</h1>
-  <p class="lead">올해의 인생 그래프를 나누고, 사다리로 책 줄 상대를 정합니다.</p>
   <p class="status" id="status" data-s="wait" aria-live="polite"><i></i><span id="statusText">불러오는 중입니다.</span></p>
 </header>
 
@@ -69,133 +67,167 @@ button,input,select,textarea{font:inherit;color:inherit}
 <div class="view" id="graphView">
 
 <style>
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tab{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.9rem;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
-.tab i{width:10px;height:10px;border-radius:50%;background:var(--pc)}
-.tab[aria-pressed="true"]{background:var(--surface);border-color:var(--pc);box-shadow:inset 0 -3px 0 var(--pc);font-weight:600}
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pill{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.9rem;line-height:1.2;padding:4px 6px;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.pill[aria-pressed="true"]{background:var(--pc);border-color:var(--pc);color:var(--onpc);font-weight:600}
+#whoTitle{font-size:1.7rem;line-height:1.25}
+</style>
+<section id="mineCard" style="display:flex;flex-direction:column;gap:10px" aria-labelledby="whoTitle">
+  <div class="pills" role="group" aria-label="사람 선택">
+    <button type="button" class="pill" id="tab0" style="--pc:var(--c1)" aria-pressed="true"><span id="tn0">멤버 1</span></button>
+    <button type="button" class="pill" id="tab1" style="--pc:var(--c2)" aria-pressed="false"><span id="tn1">멤버 2</span></button>
+    <button type="button" class="pill" id="tab2" style="--pc:var(--c3)" aria-pressed="false"><span id="tn2">멤버 3</span></button>
+    <button type="button" class="pill" id="tab3" style="--pc:var(--c4)" aria-pressed="false"><span id="tn3">멤버 4</span></button>
+  </div>
+  <h2 id="whoTitle">멤버 1의 한 해</h2>
+</section>
+
+<style>
+.ct{font-size:1.15rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--muted);padding:0 14px;min-height:40px;font-size:.85rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:600}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+#storyLine{transition:stroke-dashoffset 1.6s ease}
+.area{transition:opacity .7s ease .5s}
+.pt{cursor:pointer;outline:none}
+.pt.in{transform-box:fill-box;transform-origin:center;animation:pop .45s ease backwards;animation-delay:calc(var(--k)*110ms + 250ms)}
+.pt.act .dot{stroke:var(--ink)}
+.pt:focus-visible .dot{stroke:var(--accent);stroke-width:3}
+.lab{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.lab.in{animation:rise .5s ease backwards;animation-delay:1.1s}
+.ring{transform-box:fill-box;transform-origin:center;animation:ringp 1.5s ease-out infinite}
+@keyframes ringp{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}
+.photo{border-radius:12px;background:#fff;border:1px solid var(--line);overflow:hidden;cursor:zoom-in;display:flex;align-items:center;justify-content:center;min-height:160px}
+.photo img{max-width:100%;max-height:62vh;display:block}
+.photo.wait{cursor:default;color:var(--muted);font-size:.92rem;background:var(--bg)}
+#flowEmpty{border:1px dashed var(--line);border-radius:12px;background:var(--bg);padding:22px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+</style>
+<section class="card" id="flowCard" aria-labelledby="h-flow">
+  <div class="rowhead">
+    <h3 class="ct" id="h-flow">한 해의 흐름</h3>
+    <span class="hint" id="axisHint" hidden style="font-size:.78rem">좋음 ↑ · 힘듦 ↓</span>
+    <div class="seg" id="visSeg" role="group" aria-label="보기 방식" hidden>
+      <button type="button" id="visPhoto" aria-pressed="true">사진</button>
+      <button type="button" id="visGraph" aria-pressed="false">그래프</button>
+    </div>
+  </div>
+  <div id="flowEmpty">
+    <p class="hint">종이에 그린 그래프를 찍어 올리거나, 앱에서 바로 그릴 수 있습니다.</p>
+    <div class="acts" style="justify-content:center">
+      <label class="btn" for="fileInput">사진 올리기</label>
+      <button type="button" class="btn ghost" id="startStory">앱에서 그리기</button>
+    </div>
+  </div>
+  <div class="photo" id="photoBox" hidden><span id="photoWait" hidden>사진을 불러오는 중입니다.</span><img id="photoImg" alt="손으로 그린 인생 그래프 사진" hidden></div>
+  <div id="chartWrap" hidden><svg class="chart" id="storyChart" viewBox="0 0 358 250" role="img" aria-label="월별 이야기로 그린 인생 그래프"></svg></div>
+  <div class="acts" id="photoActs" hidden>
+    <label class="btn ghost sm" for="fileInput">사진 바꾸기</label>
+    <button type="button" class="btn ghost sm" id="rotPhoto">오른쪽으로 회전</button>
+    <button type="button" class="btn ghost sm" id="delPhoto">사진 지우기</button>
+  </div>
+  <p class="hint" id="photoHint" hidden style="font-size:.82rem">사진을 누르면 크게 보입니다.</p>
+  <input type="file" id="fileInput" accept="image/*" hidden>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.tile span{font-size:.76rem;color:var(--muted);line-height:1.4}
+.tile b{font-size:1.4rem;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+.pos{color:var(--goodtx)}.neg{color:var(--badtx)}
+</style>
+<div class="tiles" id="tiles" hidden>
+  <div class="tile"><span>가장 낮았던 때</span><b id="tLoV">0</b><span id="tLoS"></span></div>
+  <div class="tile"><span>가장 높았던 때</span><b id="tHiV">0</b><span id="tHiS"></span></div>
+  <div class="tile"><span>한 해의 끝</span><b id="tEndV">0</b><span id="tEndS"></span></div>
+</div>
+
+<style>
+#storyPlay{display:flex;flex-direction:column;gap:10px}
+.chips{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font-size:.85rem;white-space:nowrap;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;animation:rise .35s ease both}
+.scard h3{font-size:1.45rem;line-height:1.3}
+.scard p{margin:0;white-space:pre-line;font-size:1.02rem;line-height:1.7}
+.scard.soft{background:none;border-style:dashed;color:var(--muted);font-size:.92rem}
+.smeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--muted)}
+.smeta b{color:var(--ink)}
+.dchip{padding:1px 10px;border-radius:999px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--zerobg);color:var(--muted)}
+.dchip.pos{background:var(--goodbg)}.dchip.neg{background:var(--badbg)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.textbtn{border:0;background:none;color:var(--accent);min-height:44px;padding:0 8px;cursor:pointer;text-decoration:underline;font-size:.92rem;display:inline-flex;align-items:center}
+</style>
+<section id="storyPlay" hidden aria-label="이야기">
+  <div class="rowhead" id="playHead">
+    <h3 class="ct" id="playCount">이야기</h3>
+    <span class="hint" style="font-size:.78rem">옆으로 밀어서 고르기</span>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="이야기 고르기"></div>
+  <div id="storyBox" aria-live="polite"></div>
+  <div class="two" id="playNav">
+    <button type="button" class="btn ghost" id="prevBtn">이전 이야기</button>
+    <button type="button" class="btn" id="nextBtn">다음 이야기</button>
+  </div>
+</section>
+<div class="acts" id="flowActs" style="justify-content:center;gap:4px 14px">
+  <button type="button" class="textbtn" id="editBtn" hidden>편집</button>
+  <label class="textbtn" id="upLink" for="fileInput" hidden>사진도 올리기</label>
+</div>
+
+<style>
 .namerow{display:flex;gap:8px;align-items:center}
 .namerow label{font-size:.85rem;color:var(--muted);flex:none}
-.namerow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px}
+.namerow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;min-height:44px}
+.erow{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.eline{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.eline .sp{flex:1}
+.erow select,.erow input[type=text],.erow textarea,.eclose input,.eclose textarea{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;min-width:0;min-height:40px}
+.erow input[type=text],.erow textarea,.eclose input,.eclose textarea{width:100%}
+.erow textarea,.eclose textarea{resize:vertical;min-height:84px;line-height:1.6}
+.numb{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.numb button{border:0;background:none;width:40px;height:40px;font-size:1.15rem;cursor:pointer}
+.numb output{min-width:2.4rem;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.mini{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer;font-size:.85rem;color:var(--muted)}
+.mini[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.modebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.eclose{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.eclose label{font-size:.85rem;color:var(--muted)}
+#evList{display:flex;flex-direction:column;gap:10px}
 </style>
-<section class="card" id="mineCard" style="order:0" aria-labelledby="h-mine">
-  <h2 id="h-mine">누구의 그래프인가요</h2>
-  <div class="tabs" role="group" aria-label="사람 선택">
-    <button class="tab" id="tab0" style="--pc:var(--c1)" aria-pressed="true"><i></i><span id="tn0">멤버 1</span></button>
-    <button class="tab" id="tab1" style="--pc:var(--c2)" aria-pressed="false"><i></i><span id="tn1">멤버 2</span></button>
-    <button class="tab" id="tab2" style="--pc:var(--c3)" aria-pressed="false"><i></i><span id="tn2">멤버 3</span></button>
-    <button class="tab" id="tab3" style="--pc:var(--c4)" aria-pressed="false"><i></i><span id="tn3">멤버 4</span></button>
-  </div>
+<section class="card" id="storyEdit" hidden aria-labelledby="h-edit">
+  <div class="rowhead"><h3 class="ct" id="h-edit">편집</h3><button type="button" class="btn sm" id="doneBtn">편집 완료</button></div>
   <div class="namerow">
     <label for="nameInput">이름</label>
     <input type="text" id="nameInput" maxlength="12" autocomplete="off">
   </div>
-</section>
-
-<style>
-svg.chart{width:100%;height:auto;display:block;overflow:visible}
-#storyLine{transition:stroke-dashoffset .9s ease}
-.area{transition:opacity .6s ease}
-.pt{cursor:pointer;transition:opacity .35s ease;outline:none}
-.pt.dim{opacity:.2}
-.pt.in{transform-box:fill-box;transform-origin:center;animation:pop .45s ease backwards;animation-delay:calc(var(--k)*110ms + 200ms)}
-.pt.act .dot{stroke:var(--ink)}
-.pt:focus-visible .dot{stroke:var(--accent);stroke-width:3}
-.ring{transform-box:fill-box;transform-origin:center;animation:ringp 1.5s ease-out infinite}
-@keyframes ringp{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}
-.stepper{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
-.stepper span{min-width:4.2rem;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
-#storyBox{display:flex;flex-direction:column;gap:8px}
-.scard{border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:12px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:6px;animation:rise .35s ease both}
-.scard h3{font-size:1.25rem;line-height:1.35}
-.scard p{margin:0;white-space:pre-line;font-size:1.02rem;line-height:1.7}
-.smeta{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
-.chip{display:inline-block;min-width:2.3rem;text-align:center;padding:1px 8px;border-radius:999px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--sc);color:var(--sc);background:var(--surface)}
-.srow{display:grid;grid-template-columns:1.5rem 3.9rem 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;cursor:pointer;animation:rise .3s ease both;animation-delay:calc(var(--k)*40ms)}
-.srow .n{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.srow .w{font-size:.85rem;color:var(--muted)}
-.srow .t{min-width:0;overflow-wrap:anywhere;line-height:1.35}
-.srow.closing{grid-template-columns:1fr auto;border-style:dashed}
-.erow{border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
-.eline{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.eline .sp{flex:1}
-.erow select,.erow input[type=text],.erow textarea,.eclose input,.eclose textarea{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;min-width:0}
-.erow input[type=text],.erow textarea,.eclose input,.eclose textarea{width:100%}
-.erow textarea,.eclose textarea{resize:vertical;min-height:84px;line-height:1.6}
-.numb{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
-.numb button{border:0;background:none;width:36px;height:36px;font-size:1.15rem;cursor:pointer}
-.numb output{min-width:2.4rem;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
-.mini{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem;color:var(--muted)}
-.modebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.mini[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
-.eclose{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
-.eclose label{font-size:.85rem;color:var(--muted)}
-#storyEdit{display:flex;flex-direction:column;gap:10px}
-#evList{display:flex;flex-direction:column;gap:10px}
-</style>
-<section class="card" id="storyCard" style="order:3" aria-labelledby="h-story">
-  <div class="rowhead">
-    <h2 id="h-story">스토리 그래프</h2>
-    <button type="button" class="btn ghost sm" id="editBtn" hidden>편집</button>
+  <div class="modebar" role="group" aria-label="점수 방식">
+    <span class="hint">점수 방식</span>
+    <button type="button" class="mini" id="modeLevel" aria-pressed="true">그때의 수준</button>
+    <button type="button" class="mini" id="modeDelta" aria-pressed="false">직전 대비 변화</button>
   </div>
-  <div class="rowhead" id="storyEmpty">
-    <p class="hint">사진 대신 앱에서 월별 이야기로 그릴 수도 있습니다.</p>
-    <button type="button" class="btn ghost sm" id="startStory">앱에서 그리기</button>
+  <p class="hint" id="modeHint"></p>
+  <div id="evList"></div>
+  <div class="acts"><button type="button" class="btn ghost" id="addEv">이야기 추가</button></div>
+  <div class="eclose">
+    <label for="closeT">마무리 제목</label>
+    <input type="text" id="closeT" maxlength="40" autocomplete="off" placeholder="예: 올해의 키워드">
+    <label for="closeB">마무리 이야기</label>
+    <textarea id="closeB" maxlength="1200" placeholder="한 해를 돌아보며 하고 싶은 말"></textarea>
   </div>
-  <div id="storyMain" hidden style="display:flex;flex-direction:column;gap:12px">
-    <svg class="chart" id="storyChart" viewBox="0 0 360 230" role="img" aria-label="월별 이야기로 그린 인생 그래프"></svg>
-    <div id="storyPlay" style="display:flex;flex-direction:column;gap:10px">
-      <div class="stepper">
-        <button type="button" class="btn ghost" id="prevBtn">이전</button>
-        <span id="stepLabel">전체</span>
-        <button type="button" class="btn" id="nextBtn">다음</button>
-      </div>
-      <div id="storyBox" aria-live="polite"></div>
-    </div>
-    <div id="storyEdit" hidden>
-      <div class="modebar" role="group" aria-label="점수 방식">
-        <span class="hint">점수 방식</span>
-        <button type="button" class="mini" id="modeLevel" aria-pressed="true">그때의 수준</button>
-        <button type="button" class="mini" id="modeDelta" aria-pressed="false">직전 대비 변화</button>
-      </div>
-      <p class="hint" id="modeHint"></p>
-      <div id="evList"></div>
-      <div class="acts"><button type="button" class="btn ghost" id="addEv">이야기 추가</button></div>
-      <div class="eclose">
-        <label for="closeT">마무리 제목</label>
-        <input type="text" id="closeT" maxlength="40" autocomplete="off" placeholder="예: 올해의 키워드">
-        <label for="closeB">마무리 이야기</label>
-        <textarea id="closeB" maxlength="1200" placeholder="한 해를 돌아보며 하고 싶은 말"></textarea>
-      </div>
-    </div>
-  </div>
-</section>
-
-<style>
-.photo{border:1px dashed var(--line);border-radius:12px;background:var(--bg);min-height:150px;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;color:var(--muted);font-size:.92rem}
-.photo.has{border-style:solid;padding:0;overflow:hidden;cursor:zoom-in;background:#fff}
-.photo img{max-width:100%;display:block;max-height:70vh}
-</style>
-<section class="card" id="photoCard" style="order:2" aria-labelledby="h-photo">
-  <h2 id="h-photo">손그림 사진</h2>
-  <div class="photo" id="photoBox"><span id="photoEmpty">종이에 그린 그래프를 찍어서 올려 주세요.</span><img id="photoImg" alt="손으로 그린 인생 그래프 사진" hidden></div>
-  <div class="acts">
-    <label class="btn" for="fileInput" id="uploadLabel">사진 올리기</label>
-    <input type="file" id="fileInput" accept="image/*" hidden>
-    <button type="button" class="btn ghost" id="rotPhoto" hidden>오른쪽으로 회전</button>
-    <button type="button" class="btn ghost" id="delPhoto" hidden>사진 지우기</button>
-  </div>
-  <p class="hint" id="photoHint" hidden>사진을 누르면 크게 보입니다.</p>
 </section>
 
 <style>
 .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .thumb{border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:10px;background:var(--bg);padding:0;cursor:pointer;display:flex;flex-direction:column;min-width:0;overflow:hidden}
-.thumb .pic{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem;background:var(--bg)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .pic{position:relative;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem;background:var(--bg)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .thumb b{padding:6px 8px;font-size:.9rem;font-weight:600;text-align:left;overflow-wrap:anywhere}
 </style>
-<section class="card" id="allCard" style="order:4" aria-labelledby="h-all">
-  <h2 id="h-all">네 사람 함께 보기</h2>
+<section class="card" id="allCard" aria-labelledby="h-all">
+  <h3 class="ct" id="h-all">네 사람 함께 보기</h3>
   <p class="hint">누르면 그 사람의 그래프로 이동합니다.</p>
   <div class="gallery">
     <button type="button" class="thumb" id="th0" style="--pc:var(--c1)"><span class="pic" id="tp0">아직 없음</span><b id="tb0">멤버 1</b></button>
@@ -209,10 +241,10 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 
 <div class="view" id="ladderView" hidden>
 <style>
-.badge{font-size:.78rem;border:1px solid var(--good);color:var(--good);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.badge{font-size:.78rem;border:1px solid var(--good);color:var(--goodtx);border-radius:999px;padding:2px 10px;white-space:nowrap}
 .stage{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;gap:6px}
 .lt,.lb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.lt button{border:2px solid var(--pc);background:var(--pc);color:var(--onpc);border-radius:999px;padding:7px 2px;cursor:pointer;font-weight:600;font-size:.9rem;line-height:1.25;min-width:0;overflow-wrap:anywhere;transition:transform .15s ease}
+.lt button{border:2px solid var(--pc);background:var(--pc);color:var(--onpc);border-radius:999px;padding:7px 2px;min-height:44px;cursor:pointer;font-weight:600;font-size:.9rem;line-height:1.25;min-width:0;overflow-wrap:anywhere;transition:transform .15s ease}
 .lt button:active{transform:scale(.96)}
 .lt button.done{background:var(--surface);color:var(--pc)}
 .lt button.run{box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 25%,transparent)}
@@ -227,7 +259,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .gift.on b{font-size:.98rem}
 .gift.pop{animation:pop .5s ease both}
 .results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.results li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-left:5px solid var(--pc);padding:8px 12px;background:var(--bg);border-radius:10px;animation:rise .35s ease both}
+.results li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);padding:8px 12px;background:var(--bg);border-radius:10px;animation:rise .35s ease both}
 .results .who{font-weight:600;color:var(--pc)}
 .results .arrow{color:var(--muted)}
 </style>
@@ -267,7 +299,7 @@ dialog#viewer::backdrop{background:#000}
 .vwrap{width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom pan-x pan-y}
 .vwrap img{max-width:100%;max-height:100%;display:block}
 .vbar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;background:linear-gradient(#000a,#0000)}
-.vbar button{border:1px solid #fff8;background:#0008;color:#fff;border-radius:8px;padding:6px 14px;cursor:pointer}
+.vbar button{border:1px solid #fff8;background:#0008;color:#fff;border-radius:8px;padding:6px 14px;min-height:44px;cursor:pointer}
 .vbtns{display:flex;gap:8px}
 </style>
 <dialog id="viewer" aria-label="사진 크게 보기">
@@ -296,8 +328,12 @@ async function rpc(fn,body){
 const str=(x,n)=>typeof x==='string'?x.slice(0,n):'';
 const cint=(x,a,b,d)=>{x=Number(x);return Number.isFinite(x)?Math.max(a,Math.min(b,Math.round(x))):d;};
 const fmt=v=>v>0?'+'+v:v<0?'−'+(-v):'0';
+const arrow=v=>v>0?'▲ '+v:v<0?'▼ '+(-v):'0';
+const sign=v=>v>0?'pos':v<0?'neg':'';
 const when=e=>e.e?e.s+'~'+e.e+'월':e.s+'월';
 const signColor=v=>v>0?'var(--good)':v<0?'var(--bad)':'var(--muted)';
+const shortTitle=t=>{t=(t||'').replace(/\s*\([^)]*\)\s*/g,' ').trim();return t.length>8?t.slice(0,7)+'…':(t||'이야기');};
+const textW=(s,fs)=>{let w=0;for(const ch of s)w+=ch.charCodeAt(0)<128?fs*0.58:fs;return w;};
 function sortEv(a){return a.sort((p,q)=>p.s-q.s);}
 function normStory(d){
   const o={events:[],close:{t:'',b:''},mode:'level'};
@@ -348,12 +384,13 @@ function makeDraw(){
 const S={sel:0,people:[0,1,2,3].map(blank),draw:null,drawAt:null};
 const imgs=[0,1,2,3].map(()=>({at:null,data:null}));
 const busyImg=[false,false,false,false];
+const vis=[null,null,null,null];
 const nameDirty=[false,false,false,false],nameRev=[0,0,0,0],nameTimers=[0,0,0,0],nameSaving=[false,false,false,false];
 const storyDirty=[false,false,false,false],storyRev=[0,0,0,0],storyTimers=[0,0,0,0],storySaving=[false,false,false,false],storySavedAt=[0,0,0,0],storyJson=['','','',''];
 const thumbSig=['','','',''];
 const shown=new Set();
 let loaded=false,polling=false,drawBusy=false;
-let step=-1,editing=false,G=null,viewerIdx=-1;
+let step=-1,editing=false,G=null,curVis='none',chipSig='',viewerIdx=-1;
 let animating=-1,animRaf=0,animTimer=0,queue=[],uncovered=false,fresh=false,lastPop=-1;
 
 function setStatus(s,text){$('status').dataset.s=s;$('statusText').textContent=text;}
@@ -371,7 +408,7 @@ async function flushName(i){
 function storyEdited(redraw){
   const i=S.sel;storyDirty[i]=true;storyRev[i]++;storyJson[i]=JSON.stringify(S.people[i].story);
   clearTimeout(storyTimers[i]);storyTimers[i]=setTimeout(()=>flushStory(i),900);
-  if(redraw)drawStory(false);
+  if(redraw)renderStory(false);
   paintThumbs();
 }
 async function flushStory(i){
@@ -440,7 +477,7 @@ async function upload(file){
   busyImg[i]=true;setStatus('wait','사진을 올리는 중입니다.');
   try{
     const data=await shrink(file);
-    imgs[i]={at:'local',data};paintPhotos();paintThumbs();
+    imgs[i]={at:'local',data};vis[i]='photo';paintPhotos();paintThumbs();
     await rpc('lg_set_image',{p_code:CODE,p_idx:i,p_image:data});
     setStatus('ok','사진을 올렸습니다.');
   }catch(e){imgs[i]={at:null,data:null};setStatus('fail','사진을 올리지 못했습니다. 다른 사진으로 다시 시도해 주세요.');}
@@ -468,13 +505,10 @@ async function rotatePhoto(i){
   busyImg[i]=false;paintPhotos();paintThumbs();
 }
 function paintPhotos(){
-  const cur=imgs[S.sel],box=$('photoBox'),im=$('photoImg');
-  if(cur.data){if(im.src!==cur.data)im.src=cur.data;im.hidden=false;$('photoEmpty').hidden=true;box.classList.add('has');}
-  else{im.hidden=true;im.removeAttribute('src');$('photoEmpty').hidden=false;box.classList.remove('has');
-    $('photoEmpty').textContent=S.people[S.sel].imageAt?'사진을 불러오는 중입니다.':'종이에 그린 그래프를 찍어서 올려 주세요.';}
-  $('uploadLabel').textContent=cur.data?'사진 바꾸기':'사진 올리기';
-  $('delPhoto').hidden=!cur.data;$('rotPhoto').hidden=!cur.data;$('photoHint').hidden=!cur.data;
-  placeCards();
+  const cur=imgs[S.sel],im=$('photoImg');
+  if(cur.data){if(im.src!==cur.data)im.src=cur.data;im.hidden=false;}
+  else{im.hidden=true;im.removeAttribute('src');}
+  layoutFlow();
 }
 function openViewer(i){
   if(!imgs[i].data)return;
@@ -482,7 +516,7 @@ function openViewer(i){
   const v=$('viewer');if(v.showModal)v.showModal();else v.setAttribute('open','');
 }
 
-/* ---------- 스토리 그래프 ---------- */
+/* ---------- 한 해의 흐름: 그래프 ---------- */
 const NS='http://www.w3.org/2000/svg';
 function el(name,attrs,style,text){const e=document.createElementNS(NS,name);for(const a in attrs)e.setAttribute(a,attrs[a]);if(style)for(const k in style)e.style[k]=style[k];if(text!=null)e.textContent=text;return e;}
 function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -490,13 +524,13 @@ function layout(st){
   const evs=st.events,delta=st.mode==='delta',groups={};
   evs.forEach((e,k)=>{const key=e.s+'-'+e.e;(groups[key]=groups[key]||[]).push(k);});
   let acc=0;
-  const items=evs.map((e,k)=>{const g=groups[e.s+'-'+e.e],j=g.indexOf(k),c=e.e?(e.s+e.e)/2:e.s;acc=delta?acc+e.v:e.v;return {c:c+(j-(g.length-1)/2)*0.6,span:!!e.e&&g.length===1,level:acc};});
+  const items=evs.map((e,k)=>{const g=groups[e.s+'-'+e.e],j=g.indexOf(k),c=e.e?(e.s+e.e)/2:e.s,prev=acc;acc=delta?acc+e.v:e.v;return {c:c+(j-(g.length-1)/2)*0.6,span:!!e.e&&g.length===1,level:acc,prev};});
   const maxAbs=items.reduce((a,it)=>Math.max(a,Math.abs(it.level)),0);
   return {delta,items,R:delta?Math.max(3,maxAbs+1):Math.min(5,Math.max(3,maxAbs+1))};
 }
 /* 월·수준 좌표의 꺾은선. 변화 방식은 0에서 시작해 이야기마다 더하고, 이야기가 없는 달은 직전 수준을 유지한다 */
 function storyPath(st,lay){
-  const evs=st.events,verts=[],reach=[],dots=[];
+  const evs=st.events,verts=[],dots=[];
   if(lay.delta){
     let px=0.5,pl=0;verts.push([px,pl]);
     evs.forEach((e,k)=>{
@@ -504,20 +538,31 @@ function storyPath(st,lay){
       if(rs>px)verts.push([rs,pl]);
       verts.push([x0,it.level]);px=x0;
       if(it.span){px=Math.max(px,e.e+0.2);verts.push([px,it.level]);}
-      reach[k]=verts.length-1;dots[k]=[it.c,it.level];pl=it.level;
+      dots[k]=[it.c,it.level];pl=it.level;
     });
     if(evs.length&&px<12.4)verts.push([12.4,pl]);
   }else evs.forEach((e,k)=>{
     const it=lay.items[k];
     if(it.span)verts.push([e.s-0.2,it.level],[e.e+0.2,it.level]);else verts.push([it.c,it.level]);
-    reach[k]=verts.length-1;dots[k]=[it.c,it.level];
+    dots[k]=[it.c,it.level];
   });
-  return {verts,reach,dots};
+  return {verts,dots};
 }
+const f1=x=>x.toFixed(1);
+function smooth(V){
+  let d='M'+f1(V[0][0])+','+f1(V[0][1]);
+  for(let i=1;i<V.length;i++){
+    const a=V[i-1],b=V[i];
+    if(Math.abs(a[1]-b[1])<0.01)d+=' L'+f1(b[0])+','+f1(b[1]);
+    else{const xm=(a[0]+b[0])/2;d+=' C'+f1(xm)+','+f1(a[1])+' '+f1(xm)+','+f1(b[1])+' '+f1(b[0])+','+f1(b[1]);}
+  }
+  return d;
+}
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function drawStory(animate){
   const svg=$('storyChart');svg.replaceChildren();G=null;
   const st=S.people[S.sel].story,evs=st.events,color=CV[S.sel];
-  const W=360,H=230,L=30,RR=12,T=20,B=26;
+  const W=358,H=250,L=26,RR=10,T=24,B=28;
   const lay=layout(st),R=lay.R,gs=R<=6?1:R<=12?2:5,ls=R<=3?1:R<=6?2:R<=12?4:10;
   const X=m=>L+(W-L-RR)*(m-0.5)/12,Y=v=>T+(H-T-B)*(R-v)/(2*R);
   for(let v=-R;v<=R;v++){
@@ -526,101 +571,139 @@ function drawStory(animate){
     if(v%ls===0)svg.append(el('text',{x:L-6,y:Y(v)+3.5,'text-anchor':'end','font-size':10},{fill:'var(--muted)'},fmt(v)));
   }
   for(let m=1;m<=12;m++)svg.append(el('text',{x:X(m),y:H-8,'text-anchor':'middle','font-size':10},{fill:'var(--muted)'},m+(m===12?'월':'')));
-  if(!evs.length){svg.append(el('text',{x:(L+W-RR)/2,y:Y(R/2),'text-anchor':'middle','font-size':12},{fill:'var(--muted)'},'아래에서 이야기를 추가하면 그래프가 그려집니다'));return;}
-  const tr=storyPath(st,lay),verts=tr.verts.map(q=>[X(q[0]),Y(q[1])]),reach=tr.reach,dots=tr.dots.map(q=>[X(q[0]),Y(q[1])]);
-  const cumV=[0];for(let i=1;i<verts.length;i++)cumV[i]=cumV[i-1]+Math.hypot(verts[i][0]-verts[i-1][0],verts[i][1]-verts[i-1][1]);
-  const total=Math.max(cumV[cumV.length-1],0.01);
-  const P=verts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1));
+  if(!evs.length){svg.append(el('text',{x:(L+W-RR)/2,y:Y(R/2),'text-anchor':'middle','font-size':12},{fill:'var(--muted)'},'편집에서 이야기를 추가하면 그래프가 그려집니다'));return;}
+  const tr=storyPath(st,lay),V=tr.verts.map(q=>[X(q[0]),Y(q[1])]),dots=tr.dots.map(q=>[X(q[0]),Y(q[1])]);
+  const d=smooth(V),z=f1(Y(0));
   const defs=el('defs',{}),cp=el('clipPath',{id:'cpPos'}),cn=el('clipPath',{id:'cpNeg'});
   cp.append(el('rect',{x:0,y:0,width:W,height:Y(0)}));cn.append(el('rect',{x:0,y:Y(0),width:W,height:H-Y(0)}));defs.append(cp,cn);svg.append(defs);
-  const ad='M'+verts[0][0].toFixed(1)+','+Y(0).toFixed(1)+' L'+P.join(' L')+' L'+verts[verts.length-1][0].toFixed(1)+','+Y(0).toFixed(1)+' Z';
+  const ad=d+' L'+f1(V[V.length-1][0])+','+z+' L'+f1(V[0][0])+','+z+' Z';
   const aP=el('path',{d:ad,'clip-path':'url(#cpPos)','fill-opacity':.16,class:'area'},{fill:'var(--good)'});
-  const aN=el('path',{d:ad,'clip-path':'url(#cpNeg)','fill-opacity':.16,class:'area'},{fill:'var(--bad)'});
-  const line=el('path',{d:'M'+P.join(' L'),fill:'none','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round',id:'storyLine'},{stroke:color});
-  line.style.strokeDasharray=total.toFixed(1);
+  const aN=el('path',{d:ad,'clip-path':'url(#cpNeg)','fill-opacity':.15,class:'area'},{fill:'var(--bad)'});
+  const line=el('path',{d,fill:'none','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round',id:'storyLine'},{stroke:color});
+  const halo=el('circle',{r:13,'fill-opacity':.2},{fill:color,display:'none'});
   const ring=el('circle',{r:8,fill:'none','stroke-width':2,class:'ring'},{stroke:color,display:'none'});
-  svg.append(aP,aN,line,ring);
+  svg.append(aP,aN,line,halo,ring);
+  let total=0;try{total=line.getTotalLength();}catch(e){}
+  /* 이름표: 겹치지 않는 것만 놓는다 */
+  const placed=[],labels=[],dotBox=dots.map(q=>({x:q[0]-8,y:q[1]-8,w:16,h:16}));
+  const order=evs.map((e,k)=>k).sort((a,b)=>Math.abs(lay.items[b].level)-Math.abs(lay.items[a].level)||Math.abs(evs[b].v)-Math.abs(evs[a].v)||a-b);
+  for(const k of order){
+    const s=shortTitle(evs[k].t),w=textW(s,11)+6,cx=dots[k][0],cy=dots[k][1];
+    for(const dy of (evs[k].v>=0?[-12,21]:[21,-12])){
+      const x=Math.max(L+w/2,Math.min(W-RR-w/2,cx)),box={x:x-w/2,y:cy+dy-11,w,h:14};
+      if(box.y<2||box.y+box.h>H-B+4)continue;
+      if(placed.some(q=>hit(q,box))||dotBox.some((q,j)=>j!==k&&hit(q,box)))continue;
+      placed.push(box);labels[k]={x,y:cy+dy,s,box};break;
+    }
+  }
   const pts=evs.map((e,k)=>{
-    const [cx,cy]=dots[k];
-    const g=el('g',{class:'pt'+(animate?' in':''),tabindex:0,role:'button','aria-label':when(e)+', '+fmt(e.v)+(lay.delta?', 누적 '+fmt(lay.items[k].level):'')+', '+(e.t||'제목 없음')});
+    const cx=dots[k][0],cy=dots[k][1];
+    const g=el('g',{class:'pt'+(animate?' in':''),tabindex:0,role:'button','aria-label':when(e)+', '+fmt(e.v)+(lay.delta?', 지금 수준 '+fmt(lay.items[k].level):'')+', '+(e.t||'제목 없음')});
     g.style.setProperty('--k',k);
-    g.append(el('circle',{cx,cy,r:15,fill:'transparent'}),
-      el('circle',{cx,cy,r:6.5,'stroke-width':2,class:'dot'},{fill:signColor(e.v),stroke:'var(--surface)'}),
-      el('text',{x:cx,y:e.v>=0?cy-11:cy+19,'text-anchor':'middle','font-size':10.5,'font-weight':600},{fill:'var(--ink)'},String(k+1)));
+    g.append(el('circle',{cx,cy,r:15,fill:'transparent'}),el('circle',{cx,cy,r:5.5,'stroke-width':2,class:'dot'},{fill:signColor(e.v),stroke:'var(--surface)'}));
     const go=()=>{if(!editing){step=k;applyStep();}};
     g.addEventListener('click',go);
     g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go();}});
     svg.append(g);return g;
   });
-  if(animate){line.style.strokeDashoffset=total.toFixed(1);aP.style.opacity=0;aN.style.opacity=0;line.style.transitionDuration='1.7s';line.getBoundingClientRect();}
-  else{line.style.transition='none';line.style.strokeDashoffset=0;}
-  G={total,cum:reach.map(i=>cumV[i]),dots,line,ring,areas:[aP,aN],pts,settle:!animate};
+  labels.forEach(l=>{if(!l)return;l.el=el('text',{x:f1(l.x),y:f1(l.y),'text-anchor':'middle','font-size':11,'font-weight':600,class:'lab'+(animate?' in':'')},{fill:'var(--ink)'},l.s);svg.append(l.el);});
+  const pill=el('g',{'aria-hidden':'true'});svg.append(pill);
+  if(animate&&total>0){line.style.transition='none';line.style.strokeDasharray=f1(total+2);line.style.strokeDashoffset=f1(total+2);aP.style.opacity=0;aN.style.opacity=0;line.getBoundingClientRect();line.style.transition='';line.style.strokeDashoffset=0;aP.style.opacity=1;aN.style.opacity=1;}
+  G={dots,ring,halo,pts,labels,pill,W,H,L,RR,B};
+}
+function paintActive(k,st){
+  if(!G)return;
+  G.pts.forEach((g,j)=>g.classList.toggle('act',j===k));
+  G.pill.replaceChildren();G.labels.forEach(l=>{if(l&&l.el)l.el.style.visibility='';});
+  if(k<0||!G.dots[k]){G.ring.style.display='none';G.halo.style.display='none';return;}
+  const cx=G.dots[k][0],cy=G.dots[k][1];
+  for(const c of [G.ring,G.halo]){c.setAttribute('cx',f1(cx));c.setAttribute('cy',f1(cy));c.style.display='';}
+  let s=st.events[k].t||'이야기';if(s.length>13)s=s.slice(0,12)+'…';
+  const w=textW(s,11)+18,h=20;let x=cx+14;if(x+w>G.W-G.RR)x=cx-14-w;if(x<G.L)x=G.L;
+  const y=Math.max(2,Math.min(G.H-G.B-h,cy-h/2)),box={x,y,w,h};
+  G.pill.append(el('rect',{x:f1(x),y:f1(y),width:f1(w),height:h,rx:10},{fill:'var(--ink)'}),el('text',{x:f1(x+w/2),y:f1(y+14),'text-anchor':'middle','font-size':11,'font-weight':600},{fill:'var(--surface)'},s));
+  G.labels.forEach((l,j)=>{if(l&&l.el&&(j===k||hit(l.box,box)))l.el.style.visibility='hidden';});
+}
+function paintTiles(){
+  const st=S.people[S.sel].story,evs=st.events;if(!evs.length)return;
+  const lay=layout(st);let lo=0,hi=0;
+  lay.items.forEach((it,k)=>{if(it.level<lay.items[lo].level)lo=k;if(it.level>lay.items[hi].level)hi=k;});
+  const set=(id,v,sub)=>{$(id+'V').textContent=fmt(v);$(id+'V').className=sign(v);$(id+'S').textContent=sub;};
+  set('tLo',lay.items[lo].level,when(evs[lo]));set('tHi',lay.items[hi].level,when(evs[hi]));
+  set('tEnd',lay.items[evs.length-1].level,lay.delta?'12월':when(evs[evs.length-1]));
 }
 function storySteps(){
   const st=S.people[S.sel].story,n=st.events.length,hasClose=!!(st.close.t.trim()||st.close.b.trim());
   return {st,n,hasClose,last:n-1+(hasClose?1:0)};
 }
+function paintChips(){
+  const {st,n,hasClose}=storySteps(),row=$('chips');
+  const sig=S.sel+'|'+st.events.map(e=>e.t).join('\u0001')+'|'+hasClose;
+  if(sig===chipSig)return;chipSig=sig;row.replaceChildren();
+  st.events.forEach((e,k)=>{const b=mk('button',null,(k+1)+' '+shortTitle(e.t));b.type='button';b.id='ch'+k;b.dataset.k=k;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{step=k;applyStep();});row.append(b);});
+  if(hasClose&&n){const b=mk('button',null,'돌아보며');b.type='button';b.id='chClose';b.dataset.k=n;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{step=n;applyStep();});row.append(b);}
+}
+function closingCard(st){
+  const c=mk('div','scard'),meta=mk('div','smeta');meta.append(mk('b',null,'돌아보며'));
+  c.append(meta,mk('h3',null,st.close.t||'한 해를 돌아보며'));if(st.close.b)c.append(mk('p',null,st.close.b));return c;
+}
 function applyStep(){
   const {st,n,hasClose,last}=storySteps(),lay=layout(st);
   if(step>last)step=last;if(n===0)step=-1;
   const isEv=step>=0&&step<n;
-  if(G){
-    if(G.settle){G.line.getBoundingClientRect();G.line.style.transition='';G.settle=false;}
-    const target=isEv?G.cum[step]:G.total;
-    G.line.style.strokeDashoffset=(G.total-target).toFixed(1);
-    G.pts.forEach((g,k)=>{g.classList.toggle('dim',isEv&&k>step);g.classList.toggle('act',k===step);});
-    G.areas.forEach(a=>{a.style.opacity=isEv?0:1;});
-    if(isEv){G.ring.setAttribute('cx',G.dots[step][0]);G.ring.setAttribute('cy',G.dots[step][1]);G.ring.style.display='';}
-    else G.ring.style.display='none';
-    const ln=G.line;setTimeout(()=>{ln.style.transitionDuration='';},1800);
-  }
-  $('stepLabel').textContent=step<0?'전체':isEv?(step+1)+' / '+n:'마무리';
+  paintActive(isEv?step:-1,st);
+  const row=$('chips');let cur=null;
+  row.querySelectorAll('button').forEach(b=>{const on=+b.dataset.k===step;b.setAttribute('aria-pressed',String(on));if(on)cur=b;});
+  if(cur)row.scrollTo({left:cur.offsetLeft-(row.clientWidth-cur.offsetWidth)/2,behavior:'smooth'});
+  $('playCount').textContent='이야기 '+n+'개';
+  $('playHead').hidden=n===0;row.hidden=n===0;$('playNav').hidden=n===0;
   $('prevBtn').disabled=step<0;$('nextBtn').disabled=step>=last;
   const box=$('storyBox');box.replaceChildren();
-  if(step<0){
-    st.events.forEach((e,k)=>{
-      const b=mk('button','srow');b.type='button';b.id='sr'+k;b.style.setProperty('--k',k);b.style.setProperty('--sc',signColor(e.v));
-      b.append(mk('span','n',String(k+1)),mk('span','w',when(e)),mk('span','t',e.t||'제목 없음'),mk('span','chip',fmt(e.v)));
-      b.addEventListener('click',()=>{step=k;applyStep();});box.append(b);
-    });
-    if(hasClose){
-      const b=mk('button','srow closing');b.type='button';b.id='srClose';b.style.setProperty('--k',n);
-      b.append(mk('span','t',st.close.t||'마무리'),mk('span','w','마무리'));
-      b.addEventListener('click',()=>{step=n;applyStep();});box.append(b);
-    }
-  }else if(isEv){
-    const e=st.events[step],c=mk('div','scard');c.style.setProperty('--sc',signColor(e.v));
-    const meta=mk('div','smeta');meta.append(mk('span',null,when(e)),mk('span','chip',fmt(e.v)));
-    if(lay.delta)meta.append(mk('span',null,'직전 대비 · 지금 수준 '+fmt(lay.items[step].level)));
+  if(isEv){
+    const e=st.events[step],it=lay.items[step],c=mk('div','scard'),meta=mk('div','smeta');
+    meta.append(mk('b',null,when(e)),mk('span','dchip '+sign(e.v),lay.delta?arrow(e.v):fmt(e.v)));
+    if(lay.delta)meta.append(mk('span',null,fmt(it.prev)+'에서 '+fmt(it.level)+'로'));
     c.append(meta,mk('h3',null,e.t||'제목 없음'));if(e.b)c.append(mk('p',null,e.b));
     box.append(c);
-  }else{
-    const c=mk('div','scard');c.style.setProperty('--sc',CV[S.sel]);
-    const meta=mk('div','smeta');meta.append(mk('span',null,'돌아보며'));
-    c.append(meta,mk('h3',null,st.close.t||'마무리'));if(st.close.b)c.append(mk('p',null,st.close.b));
-    box.append(c);
-  }
+  }else if(n&&step===n){box.append(closingCard(st));}
+  else if(n){box.append(mk('div','scard soft','이야기 이름이나 그래프의 점을 누르면 내용이 열립니다. ‘다음 이야기’로 차례대로 볼 수도 있습니다.'));}
+  else if(hasClose){box.append(closingCard(st));}
 }
-function placeCards(){
-  const on=S.people[S.sel].story.events.length>0||editing,hasPhoto=!!imgs[S.sel].data||!!S.people[S.sel].imageAt;
-  $('storyCard').style.order=(on&&!hasPhoto)?1:3;
+/* 무엇을 보여 줄지: 사진이 있으면 사진이 먼저, 그래프는 지우지 않고 전환 버튼으로 본다 */
+function layoutFlow(){
+  const p=S.people[S.sel],has=p.story.events.length>0,hasPhoto=!!imgs[S.sel].data,waitPhoto=!hasPhoto&&!!p.imageAt;
+  const {hasClose}=storySteps();
+  let v=vis[S.sel];
+  if(v==='photo'&&!hasPhoto&&!waitPhoto)v=null;
+  if(v==='graph'&&!has)v=null;
+  if(!v)v=(hasPhoto||waitPhoto)?'photo':has?'graph':'none';
+  const changed=v!==curVis;curVis=v;
+  $('visSeg').hidden=!((hasPhoto||waitPhoto)&&has);
+  $('visPhoto').setAttribute('aria-pressed',String(v==='photo'));$('visGraph').setAttribute('aria-pressed',String(v==='graph'));
+  $('axisHint').hidden=v!=='graph'||!$('visSeg').hidden;
+  $('flowEmpty').hidden=v!=='none';
+  const pb=$('photoBox');pb.hidden=v!=='photo';pb.classList.toggle('wait',!hasPhoto);$('photoWait').hidden=hasPhoto;
+  $('photoActs').hidden=v!=='photo'||!hasPhoto;$('photoHint').hidden=v!=='photo'||!hasPhoto;
+  $('chartWrap').hidden=v!=='graph';
+  $('tiles').hidden=!(v==='graph'&&has);
+  $('storyPlay').hidden=!(has||hasClose);
+  const eb=$('editBtn');eb.hidden=editing||v==='none';eb.textContent=has?'편집':'한마디 쓰기';
+  $('upLink').hidden=hasPhoto||waitPhoto||v==='none';
+  $('storyEdit').hidden=!editing;
+  if(v==='graph'&&(changed||!G)){drawStory(changed&&loaded);const {st,n}=storySteps();paintActive(step>=0&&step<n?step:-1,st);}
+  if(v!=='graph')G=null;
 }
 function renderStory(animate){
-  const has=S.people[S.sel].story.events.length>0,on=has||editing;
-  placeCards();
-  $('storyEmpty').hidden=on;$('storyMain').hidden=!on;
-  $('editBtn').hidden=!on;$('editBtn').textContent=editing?'편집 완료':'편집';
-  $('storyPlay').hidden=editing||!has;$('storyEdit').hidden=!editing;
-  if(!on){G=null;return;}
-  drawStory(animate&&!editing);
-  if(!editing)applyStep();
+  G=null;curVis='';layoutFlow();
+  if(curVis==='graph')drawStory(animate&&!editing);
+  paintTiles();paintChips();applyStep();
 }
 function move(d){
   if(editing)return;const {last}=storySteps();
   const s=Math.max(-1,Math.min(last,step+d));if(s!==step){step=s;applyStep();}
 }
 
-/* ---------- 스토리 편집 ---------- */
+/* ---------- 편집 ---------- */
 function arm(btn,label,armed,fn){
   let on=false,t=0;btn.textContent=label;
   btn.addEventListener('click',()=>{
@@ -631,8 +714,7 @@ function arm(btn,label,armed,fn){
 function buildEditor(){
   const st=S.people[S.sel].story,list=$('evList');list.replaceChildren();
   st.events.forEach((e,k)=>{
-    const row=mk('div','erow');row.style.setProperty('--sc',signColor(e.v));
-    const line=mk('div','eline');
+    const row=mk('div','erow'),line=mk('div','eline');
     const ss=document.createElement('select');ss.id='es'+k;ss.setAttribute('aria-label','시작 월');
     for(let m=1;m<=12;m++)ss.add(new Option(m+'월',m));ss.value=e.s;
     const se=document.createElement('select');se.id='ee'+k;se.setAttribute('aria-label','끝 월');
@@ -640,7 +722,7 @@ function buildEditor(){
     const nb=mk('span','numb'),minus=mk('button',null,'−'),out=mk('output',null,fmt(e.v)),plus=mk('button',null,'+');
     minus.type='button';plus.type='button';minus.id='em'+k;plus.id='ep'+k;minus.setAttribute('aria-label','점수 내리기');plus.setAttribute('aria-label','점수 올리기');
     nb.append(minus,out,plus);
-    const bump=d=>{e.v=Math.max(-5,Math.min(5,e.v+d));out.textContent=fmt(e.v);row.style.setProperty('--sc',signColor(e.v));storyEdited(true);};
+    const bump=d=>{e.v=Math.max(-5,Math.min(5,e.v+d));out.textContent=fmt(e.v);storyEdited(true);};
     minus.addEventListener('click',()=>bump(-1));plus.addEventListener('click',()=>bump(1));
     ss.addEventListener('change',()=>{e.s=+ss.value;if(e.e&&e.e<=e.s)e.e=0;sortEv(st.events);storyEdited(true);buildEditor();});
     se.addEventListener('change',()=>{e.e=+se.value;storyEdited(true);});
@@ -654,7 +736,7 @@ function buildEditor(){
     arm(del,'삭제','한 번 더',()=>{st.events.splice(k,1);storyEdited(true);buildEditor();});
     line.append(del);
     const ti=document.createElement('input');ti.type='text';ti.id='et'+k;ti.maxLength=40;ti.placeholder='제목';ti.autocomplete='off';ti.value=e.t;ti.setAttribute('aria-label','제목');
-    ti.addEventListener('input',()=>{e.t=ti.value.slice(0,40);storyEdited(false);});
+    ti.addEventListener('input',()=>{e.t=ti.value.slice(0,40);storyEdited(true);});
     const tb=document.createElement('textarea');tb.id='eb'+k;tb.maxLength=600;tb.placeholder='이야기';tb.value=e.b;tb.setAttribute('aria-label','이야기');
     tb.addEventListener('input',()=>{e.b=tb.value.slice(0,600);storyEdited(false);});
     row.append(line,ti,tb);list.append(row);
@@ -662,22 +744,33 @@ function buildEditor(){
   $('closeT').value=st.close.t;$('closeB').value=st.close.b;
   const delta=st.mode==='delta';
   $('modeLevel').setAttribute('aria-pressed',String(!delta));$('modeDelta').setAttribute('aria-pressed',String(delta));
-  $('modeHint').textContent=delta
-    ?'점수는 직전보다 얼마나 오르내렸는지입니다(−5 ~ +5). 0에서 시작해 차례로 더해지고, 이야기가 없는 달은 직전 수준이 그대로 유지됩니다.'
-    :'점수는 그때의 수준입니다(−5 힘듦 ~ +5 좋음). 월과 점수를 고르고 이야기를 적으면 그래프가 바로 바뀝니다. 같은 달에 두 개를 넣어도 됩니다.';
+  $('modeHint').textContent=!st.events.length?'손그림 사진만 쓴다면 아래 마무리 한마디만 적어도 됩니다. 앱에서 그리려면 ‘이야기 추가’를 누르세요.'
+    :delta?'점수는 직전보다 얼마나 오르내렸는지입니다(−5 ~ +5). 0에서 시작해 차례로 더해지고, 이야기가 없는 달은 직전 수준이 그대로 유지됩니다.'
+    :'점수는 그때의 수준입니다(−5 힘듦 ~ +5 좋음). 같은 달에 두 개를 넣어도 됩니다.';
 }
 function setMode(m){const st=S.people[S.sel].story;if(st.mode===m)return;st.mode=m;storyEdited(true);buildEditor();}
-function enterEdit(){
+function addEvent(){
+  const st=S.people[S.sel].story;if(st.events.length>=20)return;
+  const last=st.events[st.events.length-1];
+  st.events.push({s:last?Math.min(12,(last.e||last.s)+1):1,e:0,v:0,t:'',b:''});
+  vis[S.sel]='graph';storyEdited(true);buildEditor();
+  const t=$('et'+(st.events.length-1));if(t)t.focus();
+}
+function enterEdit(addBlank){
   editing=true;step=-1;
-  const st=S.people[S.sel].story;if(!st.events.length)st.events.push({s:1,e:0,v:0,t:'',b:''});
-  buildEditor();renderStory(false);
+  const st=S.people[S.sel].story;
+  if(st.events.length)vis[S.sel]='graph';
+  buildEditor();fillName();renderStory(false);
+  if(addBlank&&!st.events.length)addEvent();
+  $('storyEdit').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function exitEdit(){
   const i=S.sel,st=S.people[i].story,before=JSON.stringify(st);
   st.events=sortEv(st.events.filter(e=>e.t.trim()||e.b.trim()||e.v!==0));
   editing=false;step=-1;
   if(storyDirty[i]||JSON.stringify(st)!==before){storyDirty[i]=true;storyRev[i]++;storyJson[i]=JSON.stringify(st);clearTimeout(storyTimers[i]);flushStory(i);}
-  renderStory(true);paintThumbs();
+  chipSig='';renderStory(true);paintThumbs();
+  $('mineCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* ---------- 함께 보기 ---------- */
@@ -687,7 +780,7 @@ function miniGraph(i){
   const svg=el('svg',{viewBox:'0 0 120 90',width:'100%',height:'100%','aria-hidden':'true'});
   svg.append(el('line',{x1:6,x2:W-6,y1:Y(0),y2:Y(0),'stroke-width':1},{stroke:'var(--muted)'}));
   const tr=storyPath(st,lay),P=tr.verts.map(q=>[X(q[0]),Y(q[1])]);
-  if(P.length>1)svg.append(el('polyline',{points:P.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '),fill:'none','stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round'},{stroke:CV[i]}));
+  if(P.length>1)svg.append(el('path',{d:smooth(P),fill:'none','stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round'},{stroke:CV[i]}));
   tr.dots.forEach((q,k)=>svg.append(el('circle',{cx:X(q[0]),cy:Y(q[1]),r:2.8},{fill:signColor(st.events[k].v)})));
   return svg;
 }
@@ -721,7 +814,7 @@ function pointAt(pts,d){
   return pts[pts.length-1];
 }
 function pathEl(i,pts){
-  return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none','stroke-width':5,'stroke-linejoin':'round','stroke-linecap':'round'},{stroke:CV[i]});
+  return el('polyline',{points:pts.map(p=>f1(p[0])+','+f1(p[1])).join(' '),fill:'none','stroke-width':5,'stroke-linejoin':'round','stroke-linecap':'round'},{stroke:CV[i]});
 }
 function renderLadder(){
   $('ladNone').hidden=!!S.draw;$('ladWrap').hidden=!S.draw;
@@ -790,14 +883,14 @@ function startTrace(i){
   animTimer=setTimeout(()=>{
     if(cover)cover.remove();
     const {pts,end}=pathPts(i),total=lenOf(pts),svg=$('ladder');
-    const line=pathEl(i,pts);line.style.strokeDasharray=total.toFixed(1);line.style.strokeDashoffset=total.toFixed(1);
+    const line=pathEl(i,pts);line.style.strokeDasharray=f1(total);line.style.strokeDashoffset=f1(total);
     const dot=el('circle',{cx:pts[0][0],cy:pts[0][1],r:8,'stroke-width':3},{fill:CV[i],stroke:'var(--surface)'});
     svg.append(line,dot);
     const T=Math.max(1800,total*5)/1.2,t0=performance.now();
     const frame=now=>{
       if(animating!==i)return;
       const p=Math.min(1,(now-t0)/T),d=total*p,xy=pointAt(pts,d);
-      line.style.strokeDashoffset=(total-d).toFixed(1);dot.setAttribute('cx',xy[0].toFixed(1));dot.setAttribute('cy',xy[1].toFixed(1));
+      line.style.strokeDashoffset=f1(total-d);dot.setAttribute('cx',f1(xy[0]));dot.setAttribute('cy',f1(xy[1]));
       if(p<1){animRaf=requestAnimationFrame(frame);return;}
       animating=-1;shown.add(i);lastPop=end;renderLadder();nextInQueue();
     };
@@ -825,6 +918,7 @@ function paintNames(){
     $('tn'+i).textContent=p.name;$('tb'+i).textContent=p.name;
     $('tab'+i).setAttribute('aria-pressed',String(i===S.sel));
   });
+  $('whoTitle').textContent=S.people[S.sel].name+'의 한 해';
   paintLadderLabels();
 }
 function fillName(){
@@ -835,7 +929,7 @@ function fillName(){
 function renderAll(){paintNames();fillName();paintPhotos();paintThumbs();}
 function selectPerson(i){
   if(editing)exitEdit();
-  S.sel=i;step=-1;renderAll();renderStory(true);
+  S.sel=i;step=-1;chipSig='';renderAll();renderStory(true);
 }
 function setView(v){
   $('graphView').hidden=v!=='graph';$('ladderView').hidden=v!=='ladder';
@@ -855,22 +949,19 @@ function build(){
   });
   $('fileInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)upload(f);});
   arm($('delPhoto'),'사진 지우기','한 번 더 누르면 지웁니다',removePhoto);
+  $('rotPhoto').addEventListener('click',()=>rotatePhoto(S.sel));
   $('photoBox').addEventListener('click',()=>openViewer(S.sel));
   $('vClose').addEventListener('click',()=>$('viewer').close());
   $('viewer').addEventListener('close',()=>{viewerIdx=-1;});
   $('vRotate').addEventListener('click',()=>rotatePhoto(viewerIdx));
-  $('rotPhoto').addEventListener('click',()=>rotatePhoto(S.sel));
-  $('editBtn').addEventListener('click',()=>{if(editing)exitEdit();else enterEdit();});
-  $('startStory').addEventListener('click',enterEdit);
+  $('visPhoto').addEventListener('click',()=>{vis[S.sel]='photo';layoutFlow();});
+  $('visGraph').addEventListener('click',()=>{vis[S.sel]='graph';layoutFlow();});
+  $('editBtn').addEventListener('click',()=>enterEdit(false));
+  $('doneBtn').addEventListener('click',exitEdit);
+  $('startStory').addEventListener('click',()=>enterEdit(true));
   $('prevBtn').addEventListener('click',()=>move(-1));
   $('nextBtn').addEventListener('click',()=>move(1));
-  $('addEv').addEventListener('click',()=>{
-    const st=S.people[S.sel].story;if(st.events.length>=20)return;
-    const last=st.events[st.events.length-1];
-    st.events.push({s:last?Math.min(12,(last.e||last.s)+1):1,e:0,v:0,t:'',b:''});
-    storyEdited(true);buildEditor();
-    const t=$('et'+(st.events.length-1));if(t)t.focus();
-  });
+  $('addEv').addEventListener('click',addEvent);
   $('closeT').addEventListener('input',e=>{S.people[S.sel].story.close.t=e.target.value.slice(0,40);storyEdited(false);});
   $('closeB').addEventListener('input',e=>{S.people[S.sel].story.close.b=e.target.value.slice(0,1200);storyEdited(false);});
   $('modeLevel').addEventListener('click',()=>setMode('level'));
