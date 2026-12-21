@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-48EZ2oqkGprFt0iI812P43qAl67A5mPXKUjGYWAQ2U0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://vowvnkxqzmizicvubipy.supabase.co; media-src https://vowvnkxqzmizicvubipy.supabase.co; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aEcRZbClzTT33hQvRrBdz7CCFFxw+xNbaxjtP5E7FnI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://vowvnkxqzmizicvubipy.supabase.co; media-src https://vowvnkxqzmizicvubipy.supabase.co; connect-src 'self' https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>인생 그래프와 책 사다리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1392,6 +1392,29 @@ try{history.scrollRestoration='manual';history.replaceState(navNow(''),'');}catc
 addEventListener('popstate',e=>{if(e.state&&e.state.lg)applyNav(e.state);});
 if(!CODE)setStatus('fail','초대 링크로 열어 주세요. 주소 끝에 방 코드가 있어야 합니다.');
 else{poll();setInterval(()=>{if(!document.hidden)poll();},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});}
+/* ---------- 새 버전 자동 적용: 이 페이지의 스크립트 잠금값이 바뀌면 하던 작업이 없을 때 스스로 새로 고친다 ---------- */
+{
+  const mine=((document.querySelector('meta[http-equiv="Content-Security-Policy"]')||{}).content||'').match(/sha256-[A-Za-z0-9+\/=]+/);
+  let newer=false,checking=false,lastCheck=0;
+  const idle=()=>!editing&&!pinEdit&&!mediaBusy&&!fixBusy&&!drawBusy&&animating<0&&!$('viewer').open&&!$('mview').open
+    &&!storyDirty.some(Boolean)&&!storySaving.some(Boolean)&&!nameDirty.some(Boolean)&&!nameSaving.some(Boolean)&&!busyImg.some(Boolean)
+    &&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+  const tryApply=()=>{if(newer&&idle()){try{sessionStorage.setItem('lg-upd','1');}catch(e){}location.reload();}};
+  async function check(){
+    if(!mine||checking||document.hidden)return;
+    if(newer){tryApply();return;}
+    if(Date.now()-lastCheck<55000)return;
+    checking=true;lastCheck=Date.now();
+    try{
+      const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});
+      if(r.ok){const m=(await r.text()).match(/script-src '(sha256-[A-Za-z0-9+\/=]+)'/);
+        if(m&&m[1]!==mine[0]){newer=true;if(!idle())setStatus('ok','새 버전이 나왔습니다. 하던 작업을 마치면 자동으로 새로 고칩니다.');tryApply();}}
+    }catch(e){}
+    checking=false;
+  }
+  setInterval(check,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastCheck=0;check();}});
+  try{if(sessionStorage.getItem('lg-upd')){sessionStorage.removeItem('lg-upd');setTimeout(()=>{if(loaded)setStatus('ok','새 버전으로 바뀌었습니다.');},1500);}}catch(e){}
+}
 </script>
 </body>
 </html>
