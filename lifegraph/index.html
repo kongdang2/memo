@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4ANIwuXJ2X+B1Yx18GYo4flgccvHE4AwFuVNu9Tu5hs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://vowvnkxqzmizicvubipy.supabase.co; media-src https://vowvnkxqzmizicvubipy.supabase.co; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-48EZ2oqkGprFt0iI812P43qAl67A5mPXKUjGYWAQ2U0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://vowvnkxqzmizicvubipy.supabase.co; media-src https://vowvnkxqzmizicvubipy.supabase.co; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>인생 그래프와 책 사다리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -332,6 +332,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
       <div class="lb"><div class="gift" id="lb0"></div><div class="gift" id="lb1"></div><div class="gift" id="lb2"></div><div class="gift" id="lb3"></div></div>
     </div>
     <ul class="results" id="results"></ul>
+    <p class="hint" id="sameHint" hidden style="font-size:.82rem">같은 사다리를 다시 타면 결과도 같습니다. 새 결과를 보려면 ‘사다리 다시 만들기’를 누르세요.</p>
     <div class="acts">
       <button type="button" class="btn" id="showAll">한 번에 모두 타기</button>
       <button type="button" class="btn" id="fixBtn" hidden>이 결과로 확정</button>
@@ -1215,6 +1216,8 @@ function paintFixed(){
   }
   const r=drawResult(),all=!!S.draw&&[0,1,2,3].every(i=>shown.has(i))&&animating<0;
   $('fixBtn').hidden=!(all&&r&&(!f||r.join()!==f.join()));
+  $('sameHint').hidden=!(all&&r&&f&&r.join()===f.join());
+  $('redraw').classList.toggle('ghost',!(all&&f&&r&&r.join()===f.join()));
 }
 async function fixDraw(){
   const r=normFixed(drawResult());if(!r||!loaded)return;
@@ -1365,7 +1368,11 @@ function build(){
   $('modeLevel').addEventListener('click',()=>setMode('level'));
   $('modeDelta').addEventListener('click',()=>setMode('delta'));
   $('mkLadder').addEventListener('click',newDraw);
-  arm($('redraw'),'사다리 다시 만들기','한 번 더 누르면 새로 만듭니다',newDraw);
+  {let on=false,t=0;const b=$('redraw');
+   b.addEventListener('click',()=>{
+     if(S.fixed||on){clearTimeout(t);on=false;b.textContent='사다리 다시 만들기';newDraw();return;}
+     on=true;b.textContent='한 번 더 누르면 새로 만듭니다';t=setTimeout(()=>{on=false;b.textContent='사다리 다시 만들기';},3500);
+   });}
   arm($('fixBtn'),'이 결과로 확정','한 번 더 누르면 확정 결과를 바꿉니다',fixDraw);
   $('showAll').addEventListener('click',()=>{
     if(!S.draw||animating>=0)return;
