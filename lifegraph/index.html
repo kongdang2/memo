@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XKojrHi0l+M5TTwjfJ4qrPFGjeYCNpa+t+NaNbRuKf4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pcn2oC2fUcMYqc3QEQAxvf5VCM1FmWW5olsJ3KF/dGI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>인생 그래프와 책 사다리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -101,6 +101,20 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .photo{border-radius:12px;background:#fff;border:1px solid var(--line);overflow:hidden;cursor:zoom-in;display:flex;align-items:center;justify-content:center;min-height:160px}
 .photo img{max-width:100%;max-height:62vh;display:block}
 .photo.wait{cursor:default;color:var(--muted);font-size:.92rem;background:var(--bg)}
+.pstage{position:relative;line-height:0;max-width:100%}
+.pstage.fit img{width:100%;height:100%;max-width:none;max-height:none}
+#pinLayer{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--surface);background:var(--ink);color:var(--surface);font-size:.85rem;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 5px rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+.pin::after{content:'';position:absolute;inset:-8px;border-radius:50%}
+.pin.act{background:var(--accent);z-index:1;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 35%,transparent),0 1px 5px rgba(0,0,0,.45)}
+.pin.in{animation:pop .35s ease backwards}
+.photo.pinning{cursor:crosshair}
+.photo.pinning .pin{cursor:grab;touch-action:none}
+.pinpanel{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;display:flex;flex-direction:column;gap:10px}
+.pinform{display:flex;flex-direction:column;gap:6px}
+.pinform label{font-size:.85rem;color:var(--muted)}
+.pinform input,.pinform textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;min-width:0;min-height:44px}
+.pinform textarea{resize:vertical;min-height:72px;line-height:1.6}
 #flowEmpty{border:1px dashed var(--line);border-radius:12px;background:var(--bg);padding:22px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 </style>
 <section class="card" id="flowCard" aria-labelledby="h-flow">
@@ -119,14 +133,28 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
       <button type="button" class="btn ghost" id="startStory">앱에서 그리기</button>
     </div>
   </div>
-  <div class="photo" id="photoBox" hidden><span id="photoWait" hidden>사진을 불러오는 중입니다.</span><img id="photoImg" alt="손으로 그린 인생 그래프 사진" hidden></div>
+  <div class="photo" id="photoBox" hidden><span id="photoWait" hidden>사진을 불러오는 중입니다.</span><div class="pstage" id="photoStage" hidden><img id="photoImg" alt="손으로 그린 인생 그래프 사진" hidden><div id="pinLayer"></div></div></div>
   <div id="chartWrap" hidden><svg class="chart" id="storyChart" viewBox="0 0 358 250" role="img" aria-label="월별 이야기로 그린 인생 그래프"></svg></div>
   <div class="acts" id="photoActs" hidden>
+    <button type="button" class="btn sm" id="pinBtn">핀 찍기</button>
     <label class="btn ghost sm" for="fileInput">사진 바꾸기</label>
     <button type="button" class="btn ghost sm" id="rotPhoto">오른쪽으로 회전</button>
     <button type="button" class="btn ghost sm" id="delPhoto">사진 지우기</button>
   </div>
   <p class="hint" id="photoHint" hidden style="font-size:.82rem">사진을 누르면 크게 보입니다.</p>
+  <div class="pinpanel" id="pinPanel" hidden>
+    <p class="hint" id="pinGuide"></p>
+    <div class="pinform" id="pinForm" hidden>
+      <label for="pinT" id="pinLabel">1번 제목</label>
+      <input type="text" id="pinT" maxlength="40" autocomplete="off" placeholder="예: 팀 이동">
+      <label for="pinB">이야기 (안 써도 됩니다)</label>
+      <textarea id="pinB" maxlength="600" placeholder="그때 있었던 일"></textarea>
+    </div>
+    <div class="acts">
+      <button type="button" class="btn" id="pinDone">핀 찍기 마치기</button>
+      <button type="button" class="btn ghost" id="pinDel" hidden>이 핀 지우기</button>
+    </div>
+  </div>
   <input type="file" id="fileInput" accept="image/*" hidden>
 </section>
 
@@ -335,8 +363,11 @@ const signColor=v=>v>0?'var(--good)':v<0?'var(--bad)':'var(--muted)';
 const shortTitle=t=>{t=(t||'').replace(/\s*\([^)]*\)\s*/g,' ').trim();return t.length>8?t.slice(0,7)+'…':(t||'이야기');};
 const textW=(s,fs)=>{let w=0;for(const ch of s)w+=ch.charCodeAt(0)<128?fs*0.58:fs;return w;};
 function sortEv(a){return a.sort((p,q)=>p.s-q.s);}
+const PINMAX=10;
+const pc=v=>{v=Number(v);return Number.isFinite(v)?Math.round(Math.max(0,Math.min(100,v))*10)/10:50;};
+const pin01=v=>pc(Math.max(3,Math.min(97,v)));
 function normStory(d){
-  const o={events:[],close:{t:'',b:''},mode:'level'};
+  const o={events:[],close:{t:'',b:''},mode:'level',pins:[]};
   if(!d||typeof d!=='object')return o;
   if(d.mode==='delta')o.mode='delta';
   if(Array.isArray(d.events))for(const x of d.events.slice(0,20)){
@@ -345,6 +376,10 @@ function normStory(d){
     o.events.push({s,e,v:cint(x.v,-5,5,0),t:str(x.t,40),b:str(x.b,600)});
   }
   if(d.close&&typeof d.close==='object'){o.close.t=str(d.close.t,40);o.close.b=str(d.close.b,1200);}
+  if(Array.isArray(d.pins))for(const x of d.pins.slice(0,PINMAX)){
+    if(!x||typeof x!=='object')continue;
+    o.pins.push({x:pc(x.x),y:pc(x.y),t:str(x.t,40),b:str(x.b,600)});
+  }
   sortEv(o.events);return o;
 }
 const blank=i=>({name:'멤버 '+(i+1),v:[],n:[],imageAt:null,story:normStory(null)});
@@ -391,6 +426,7 @@ const thumbSig=['','','',''];
 const shown=new Set();
 let loaded=false,polling=false,drawBusy=false;
 let step=-1,editing=false,G=null,curVis='none',chipSig='',viewerIdx=-1;
+let pinEdit=false,pinSel=-1,pinSig='',dragging=false,dragEnd=0,fitKey='';
 let animating=-1,animRaf=0,animTimer=0,queue=[],uncovered=false,fresh=false,lastPop=-1;
 
 function setStatus(s,text){$('status').dataset.s=s;$('statusText').textContent=text;}
@@ -405,9 +441,12 @@ async function flushName(i){
   catch(e){nameSaving[i]=false;setStatus('fail',SAVEFAIL);return;}
   nameSaving[i]=false;if(nameDirty[i])flushName(i);
 }
-function storyEdited(redraw){
-  const i=S.sel;storyDirty[i]=true;storyRev[i]++;storyJson[i]=JSON.stringify(S.people[i].story);
+function touchStory(i){
+  storyDirty[i]=true;storyRev[i]++;storyJson[i]=JSON.stringify(S.people[i].story);
   clearTimeout(storyTimers[i]);storyTimers[i]=setTimeout(()=>flushStory(i),900);
+}
+function storyEdited(redraw){
+  touchStory(S.sel);
   if(redraw)renderStory(false);
   paintThumbs();
 }
@@ -428,7 +467,7 @@ async function poll(){
       const i=row&&row.idx;if(!(i>=0&&i<N))continue;
       const p=norm(row,i);
       if(nameDirty[i])p.name=S.people[i].name;
-      if(storyDirty[i]||storySaving[i]||(editing&&i===S.sel)||Date.now()-storySavedAt[i]<5000)p.story=S.people[i].story;
+      if(storyDirty[i]||storySaving[i]||((editing||pinEdit)&&i===S.sel)||Date.now()-storySavedAt[i]<5000)p.story=S.people[i].story;
       const js=JSON.stringify(p.story);
       if(js!==storyJson[i]){storyJson[i]=js;if(i===S.sel)storyChanged=true;}
       S.people[i]=p;
@@ -479,36 +518,125 @@ async function upload(file){
     const data=await shrink(file);
     imgs[i]={at:'local',data};vis[i]='photo';paintPhotos();paintThumbs();
     await rpc('lg_set_image',{p_code:CODE,p_idx:i,p_image:data});
-    setStatus('ok','사진을 올렸습니다.');
+    setStatus('ok',S.people[i].story.pins.length?'사진을 올렸습니다. 핀 자리가 어긋나면 ‘핀 고치기’에서 번호를 끌어 옮겨 주세요.':'사진을 올렸습니다.');
   }catch(e){imgs[i]={at:null,data:null};setStatus('fail','사진을 올리지 못했습니다. 다른 사진으로 다시 시도해 주세요.');}
   busyImg[i]=false;paintPhotos();paintThumbs();
 }
 async function removePhoto(){
   const i=S.sel;busyImg[i]=true;
-  try{await rpc('lg_set_image',{p_code:CODE,p_idx:i,p_image:null});imgs[i]={at:null,data:null};S.people[i].imageAt=null;setStatus('ok','사진을 지웠습니다.');}
+  try{await rpc('lg_set_image',{p_code:CODE,p_idx:i,p_image:null});imgs[i]={at:null,data:null};S.people[i].imageAt=null;if(S.people[i].story.pins.length){S.people[i].story.pins=[];touchStory(i);}setStatus('ok','사진을 지웠습니다.');}
   catch(e){setStatus('fail','사진을 지우지 못했습니다.');}
   busyImg[i]=false;paintPhotos();paintThumbs();
 }
 async function rotatePhoto(i){
   if(i<0||!imgs[i].data||busyImg[i]||!loaded)return;
-  const old=imgs[i];busyImg[i]=true;setStatus('wait','사진을 돌리는 중입니다.');
+  const old=imgs[i];let turned=false;busyImg[i]=true;setStatus('wait','사진을 돌리는 중입니다.');
   try{
     const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=old.data;});
     const c=document.createElement('canvas');c.width=im.naturalHeight;c.height=im.naturalWidth;
     const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(im,0,0);
     let q=.9,data=c.toDataURL('image/jpeg',q);
     while(data.length>=900000&&q>.5){q-=.1;data=c.toDataURL('image/jpeg',q);}
-    imgs[i]={at:'local',data};paintPhotos();paintThumbs();if(viewerIdx===i)$('vImg').src=data;
+    imgs[i]={at:'local',data};
+    if(S.people[i].story.pins.length){turnPins(i,false);turned=true;}
+    paintPhotos();paintThumbs();if(viewerIdx===i)$('vImg').src=data;
     await rpc('lg_set_image',{p_code:CODE,p_idx:i,p_image:data});
     setStatus('ok','사진을 돌렸습니다. 네 사람에게 같은 방향으로 보입니다.');
-  }catch(e){imgs[i]=old;if(viewerIdx===i)$('vImg').src=old.data;setStatus('fail','사진을 돌리지 못했습니다.');}
+  }catch(e){imgs[i]=old;if(turned)turnPins(i,true);if(viewerIdx===i)$('vImg').src=old.data;setStatus('fail','사진을 돌리지 못했습니다.');}
   busyImg[i]=false;paintPhotos();paintThumbs();
 }
 function paintPhotos(){
   const cur=imgs[S.sel],im=$('photoImg');
   if(cur.data){if(im.src!==cur.data)im.src=cur.data;im.hidden=false;}
   else{im.hidden=true;im.removeAttribute('src');}
-  layoutFlow();
+  reflow();
+}
+/* 사진이 화면에 그려진 크기를 틀에 그대로 적용한다. 핀은 이 틀의 가로·세로 비율(%)로 놓인다 */
+function fitPhoto(){
+  const im=$('photoImg'),stg=$('photoStage'),pb=$('photoBox');
+  if(pb.hidden||stg.hidden||!im.naturalWidth)return;
+  const aw=pb.clientWidth;if(!aw)return;
+  const key=im.naturalWidth+'x'+im.naturalHeight+'|'+aw;if(key===fitKey)return;fitKey=key;
+  const k=Math.min(aw/im.naturalWidth,innerHeight*.62/im.naturalHeight,1);
+  stg.style.width=Math.max(1,Math.round(im.naturalWidth*k))+'px';stg.style.height=Math.max(1,Math.round(im.naturalHeight*k))+'px';stg.classList.add('fit');
+}
+
+/* ---------- 사진 위 핀 ---------- */
+const PINGUIDE='사진에서 이야기할 곳을 차례로 누르면 번호가 붙습니다. 번호를 끌면 자리를 옮길 수 있습니다.';
+function turnPins(i,back){
+  for(const q of S.people[i].story.pins){const x=q.x,y=q.y;if(back){q.x=y;q.y=pc(100-x);}else{q.x=pc(100-y);q.y=x;}}
+  touchStory(i);pinSig='';
+}
+function paintPins(){
+  if(dragging)return;
+  const st=S.people[S.sel].story,layer=$('pinLayer'),{pinMode}=storySteps();
+  const act=pinEdit?pinSel:(pinMode?step:-1);
+  const sig=S.sel+'|'+pinEdit+'|'+act+'|'+st.pins.map(q=>q.x+','+q.y+','+q.t).join(';');
+  if(sig===pinSig)return;pinSig=sig;layer.replaceChildren();
+  st.pins.forEach((q,k)=>{
+    const b=mk('button','pin'+(k===act?' act':''),String(k+1));b.type='button';b.id='pin'+k;
+    b.style.left=q.x+'%';b.style.top=q.y+'%';
+    b.setAttribute('aria-label',(k+1)+'번 '+(q.t||'제목 없음'));
+    b.addEventListener('click',e=>{e.stopPropagation();pinTap(k);});
+    b.addEventListener('pointerdown',e=>pinDown(e,k));
+    layer.append(b);
+  });
+}
+function fillPin(){
+  const pins=S.people[S.sel].story.pins;if(pinSel>=pins.length)pinSel=pins.length-1;
+  const q=pins[pinSel];
+  $('pinGuide').textContent=pins.length>=PINMAX?'핀은 '+PINMAX+'개까지입니다. 더 넣으려면 하나를 지워 주세요.':PINGUIDE;
+  $('pinForm').hidden=!q;$('pinDel').hidden=!q;
+  if(q){$('pinLabel').textContent=(pinSel+1)+'번 제목';$('pinT').value=q.t;$('pinB').value=q.b;}
+}
+function pinTap(k){
+  if(pinEdit){if(pinSel!==k){pinSel=k;paintPins();fillPin();}return;}
+  step=k;applyStep();
+}
+function pinDown(e,k){
+  if(!pinEdit||e.button>0)return;
+  const b=e.currentTarget,r=$('photoStage').getBoundingClientRect(),q=S.people[S.sel].story.pins[k];
+  if(!q||!r.width||!r.height)return;
+  const x0=e.clientX,y0=e.clientY;let moved=false;
+  try{b.setPointerCapture(e.pointerId);}catch(_){}
+  const mv=ev=>{
+    if(!moved&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;
+    moved=true;dragging=true;
+    q.x=pin01((ev.clientX-r.left)/r.width*100);q.y=pin01((ev.clientY-r.top)/r.height*100);
+    b.style.left=q.x+'%';b.style.top=q.y+'%';
+  };
+  const up=()=>{
+    b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);
+    if(moved){dragging=false;dragEnd=Date.now();pinSel=k;storyEdited(false);paintPins();fillPin();}
+  };
+  b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+}
+function photoTap(e){
+  if(!pinEdit){openViewer(S.sel);return;}
+  if(Date.now()-dragEnd<400)return;
+  const st=S.people[S.sel].story,r=$('photoStage').getBoundingClientRect();
+  if(!r.width||!r.height||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  if(st.pins.length>=PINMAX){fillPin();return;}
+  st.pins.push({x:pin01((e.clientX-r.left)/r.width*100),y:pin01((e.clientY-r.top)/r.height*100),t:'',b:''});
+  pinSel=st.pins.length-1;storyEdited(false);paintPins();fillPin();
+  const b=$('pin'+pinSel);if(b)b.classList.add('in');
+}
+function delPin(){
+  const st=S.people[S.sel].story;if(!pinEdit||!st.pins[pinSel])return;
+  st.pins.splice(pinSel,1);storyEdited(false);fillPin();paintPins();
+}
+function enterPins(){
+  if(editing||curVis!=='photo'||!imgs[S.sel].data)return;
+  const n=S.people[S.sel].story.pins.length;
+  pinEdit=true;pinSel=n?(step>=0&&step<n?step:0):-1;step=-1;
+  layoutFlow();paintChips();applyStep();fillPin();
+  $('flowCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function exitPins(){
+  if(!pinEdit)return;
+  const i=S.sel;pinEdit=false;pinSel=-1;step=-1;
+  if(storyDirty[i]){clearTimeout(storyTimers[i]);flushStory(i);}
+  chipSig='';renderStory(false);
 }
 function openViewer(i){
   if(!imgs[i].data)return;
@@ -632,15 +760,17 @@ function paintTiles(){
   set('tLo',lay.items[lo].level,when(evs[lo]));set('tHi',lay.items[hi].level,when(evs[hi]));
   set('tEnd',lay.items[evs.length-1].level,lay.delta?'12월':when(evs[evs.length-1]));
 }
+/* 사진을 보고 있고 핀이 있으면 핀이 이야기 순서가 된다. 그 밖에는 앱 그래프의 이야기 */
 function storySteps(){
-  const st=S.people[S.sel].story,n=st.events.length,hasClose=!!(st.close.t.trim()||st.close.b.trim());
-  return {st,n,hasClose,last:n-1+(hasClose?1:0)};
+  const st=S.people[S.sel].story,hasClose=!!(st.close.t.trim()||st.close.b.trim());
+  const pinMode=curVis==='photo'&&st.pins.length>0,items=pinMode?st.pins:st.events,n=items.length;
+  return {st,n,hasClose,last:n-1+(hasClose?1:0),pinMode,items};
 }
 function paintChips(){
-  const {st,n,hasClose}=storySteps(),row=$('chips');
-  const sig=S.sel+'|'+st.events.map(e=>e.t).join('\u0001')+'|'+hasClose;
+  const {n,hasClose,pinMode,items}=storySteps(),row=$('chips');
+  const sig=S.sel+'|'+(pinMode?'P':'E')+'|'+items.map(e=>e.t).join('\u0001')+'|'+hasClose;
   if(sig===chipSig)return;chipSig=sig;row.replaceChildren();
-  st.events.forEach((e,k)=>{const b=mk('button',null,(k+1)+' '+shortTitle(e.t));b.type='button';b.id='ch'+k;b.dataset.k=k;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{step=k;applyStep();});row.append(b);});
+  items.forEach((e,k)=>{const b=mk('button',null,(k+1)+' '+shortTitle(e.t));b.type='button';b.id='ch'+k;b.dataset.k=k;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{step=k;applyStep();});row.append(b);});
   if(hasClose&&n){const b=mk('button',null,'돌아보며');b.type='button';b.id='chClose';b.dataset.k=n;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{step=n;applyStep();});row.append(b);}
 }
 function closingCard(st){
@@ -648,10 +778,10 @@ function closingCard(st){
   c.append(meta,mk('h3',null,st.close.t||'한 해를 돌아보며'));if(st.close.b)c.append(mk('p',null,st.close.b));return c;
 }
 function applyStep(){
-  const {st,n,hasClose,last}=storySteps(),lay=layout(st);
+  const {st,n,hasClose,last,pinMode,items}=storySteps(),lay=layout(st);
   if(step>last)step=last;if(n===0)step=-1;
   const isEv=step>=0&&step<n;
-  paintActive(isEv?step:-1,st);
+  paintActive(isEv&&!pinMode?step:-1,st);paintPins();
   const row=$('chips');let cur=null;
   row.querySelectorAll('button').forEach(b=>{const on=+b.dataset.k===step;b.setAttribute('aria-pressed',String(on));if(on)cur=b;});
   if(cur)row.scrollTo({left:cur.offsetLeft-(row.clientWidth-cur.offsetWidth)/2,behavior:'smooth'});
@@ -659,39 +789,55 @@ function applyStep(){
   $('playHead').hidden=n===0;row.hidden=n===0;$('playNav').hidden=n===0;
   $('prevBtn').disabled=step<0;$('nextBtn').disabled=step>=last;
   const box=$('storyBox');box.replaceChildren();
-  if(isEv){
+  if(isEv&&pinMode){
+    const q=items[step],c=mk('div','scard'),meta=mk('div','smeta');
+    meta.append(mk('b',null,'사진 '+(step+1)+'번'));
+    c.append(meta,mk('h3',null,q.t||'제목 없음'));if(q.b)c.append(mk('p',null,q.b));
+    box.append(c);
+  }else if(isEv){
     const e=st.events[step],it=lay.items[step],c=mk('div','scard'),meta=mk('div','smeta');
     meta.append(mk('b',null,when(e)),mk('span','dchip '+sign(e.v),lay.delta?arrow(e.v):fmt(e.v)));
     if(lay.delta)meta.append(mk('span',null,fmt(it.prev)+'에서 '+fmt(it.level)+'로'));
     c.append(meta,mk('h3',null,e.t||'제목 없음'));if(e.b)c.append(mk('p',null,e.b));
     box.append(c);
   }else if(n&&step===n){box.append(closingCard(st));}
-  else if(n){box.append(mk('div','scard soft','이야기 이름이나 그래프의 점을 누르면 내용이 열립니다. ‘다음 이야기’로 차례대로 볼 수도 있습니다.'));}
+  else if(n){box.append(mk('div','scard soft',(pinMode?'이야기 이름이나 사진 위의 번호를':'이야기 이름이나 그래프의 점을')+' 누르면 내용이 열립니다. ‘다음 이야기’로 차례대로 볼 수도 있습니다.'));}
   else if(hasClose){box.append(closingCard(st));}
 }
 /* 무엇을 보여 줄지: 사진이 있으면 사진이 먼저, 그래프는 지우지 않고 전환 버튼으로 본다 */
 function layoutFlow(){
   const p=S.people[S.sel],has=p.story.events.length>0,hasPhoto=!!imgs[S.sel].data,waitPhoto=!hasPhoto&&!!p.imageAt;
-  const {hasClose}=storySteps();
   let v=vis[S.sel];
   if(v==='photo'&&!hasPhoto&&!waitPhoto)v=null;
   if(v==='graph'&&!has)v=null;
   if(!v)v=(hasPhoto||waitPhoto)?'photo':has?'graph':'none';
   const changed=v!==curVis;curVis=v;
-  $('visSeg').hidden=!((hasPhoto||waitPhoto)&&has);
+  if(pinEdit&&(v!=='photo'||!hasPhoto)){pinEdit=false;pinSel=-1;}
+  const {n,hasClose}=storySteps(),np=p.story.pins.length,showActs=v==='photo'&&hasPhoto&&!pinEdit;
+  $('visSeg').hidden=pinEdit||!((hasPhoto||waitPhoto)&&has);
   $('visPhoto').setAttribute('aria-pressed',String(v==='photo'));$('visGraph').setAttribute('aria-pressed',String(v==='graph'));
   $('axisHint').hidden=v!=='graph'||!$('visSeg').hidden;
   $('flowEmpty').hidden=v!=='none';
-  const pb=$('photoBox');pb.hidden=v!=='photo';pb.classList.toggle('wait',!hasPhoto);$('photoWait').hidden=hasPhoto;
-  $('photoActs').hidden=v!=='photo'||!hasPhoto;$('photoHint').hidden=v!=='photo'||!hasPhoto;
+  const pb=$('photoBox');pb.hidden=v!=='photo';pb.classList.toggle('wait',!hasPhoto);pb.classList.toggle('pinning',pinEdit);$('photoWait').hidden=hasPhoto;$('photoStage').hidden=!hasPhoto;
+  $('photoActs').hidden=!showActs;$('photoHint').hidden=!showActs;
+  $('pinBtn').hidden=editing;$('pinBtn').textContent=np?'핀 고치기':'핀 찍기';
+  $('photoHint').textContent=np?'번호를 누르면 그 이야기가 열립니다. 사진을 누르면 크게 보입니다.':'사진을 누르면 크게 보입니다. ‘핀 찍기’로 사진 위 지점마다 이야기를 붙일 수 있습니다.';
+  $('pinPanel').hidden=!pinEdit;
   $('chartWrap').hidden=v!=='graph';
   $('tiles').hidden=!(v==='graph'&&has);
-  $('storyPlay').hidden=!(has||hasClose);
-  const eb=$('editBtn');eb.hidden=editing||v==='none';eb.textContent=has?'편집':'한마디 쓰기';
+  $('storyPlay').hidden=pinEdit||!(n>0||hasClose);
+  const eb=$('editBtn');eb.hidden=editing||pinEdit||v==='none';eb.textContent=has?'편집':'한마디 쓰기';
   $('upLink').hidden=hasPhoto||waitPhoto||v==='none';
   $('storyEdit').hidden=!editing;
-  if(v==='graph'&&(changed||!G)){drawStory(changed&&loaded);const {st,n}=storySteps();paintActive(step>=0&&step<n?step:-1,st);}
+  if(v==='photo'&&hasPhoto){fitPhoto();paintPins();}
+  if(v==='graph'&&(changed||!G)){drawStory(changed&&loaded);paintActive(step>=0&&step<n?step:-1,p.story);}
   if(v!=='graph')G=null;
+  return changed;
+}
+/* 보기(사진/그래프)가 바뀌면 이야기 칩과 카드도 그에 맞춘다 */
+function reflow(){
+  const was=storySteps().pinMode;
+  if(layoutFlow()){if(storySteps().pinMode!==was)step=-1;paintChips();applyStep();}
 }
 function renderStory(animate){
   G=null;curVis='';layoutFlow();
@@ -699,7 +845,7 @@ function renderStory(animate){
   paintTiles();paintChips();applyStep();
 }
 function move(d){
-  if(editing)return;const {last}=storySteps();
+  if(editing||pinEdit)return;const {last}=storySteps();
   const s=Math.max(-1,Math.min(last,step+d));if(s!==step){step=s;applyStep();}
 }
 
@@ -929,12 +1075,14 @@ function fillName(){
 function renderAll(){paintNames();fillName();paintPhotos();paintThumbs();}
 function selectPerson(i){
   if(editing)exitEdit();
+  if(pinEdit)exitPins();
   S.sel=i;step=-1;chipSig='';renderAll();renderStory(true);
 }
 function setView(v){
   $('graphView').hidden=v!=='graph';$('ladderView').hidden=v!=='ladder';
   $('navGraph').setAttribute('aria-pressed',String(v==='graph'));
   $('navLadder').setAttribute('aria-pressed',String(v==='ladder'));
+  fitPhoto();
   scrollTo(0,0);
 }
 function build(){
@@ -950,12 +1098,19 @@ function build(){
   $('fileInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)upload(f);});
   arm($('delPhoto'),'사진 지우기','한 번 더 누르면 지웁니다',removePhoto);
   $('rotPhoto').addEventListener('click',()=>rotatePhoto(S.sel));
-  $('photoBox').addEventListener('click',()=>openViewer(S.sel));
+  $('photoBox').addEventListener('click',photoTap);
+  $('photoImg').addEventListener('load',()=>{fitKey='';fitPhoto();});
+  addEventListener('resize',fitPhoto);
+  $('pinBtn').addEventListener('click',enterPins);
+  $('pinDone').addEventListener('click',exitPins);
+  arm($('pinDel'),'이 핀 지우기','한 번 더 누르면 지웁니다',delPin);
+  $('pinT').addEventListener('input',e=>{const q=S.people[S.sel].story.pins[pinSel];if(!pinEdit||!q)return;q.t=e.target.value.slice(0,40);storyEdited(false);});
+  $('pinB').addEventListener('input',e=>{const q=S.people[S.sel].story.pins[pinSel];if(!pinEdit||!q)return;q.b=e.target.value.slice(0,600);storyEdited(false);});
   $('vClose').addEventListener('click',()=>$('viewer').close());
   $('viewer').addEventListener('close',()=>{viewerIdx=-1;});
   $('vRotate').addEventListener('click',()=>rotatePhoto(viewerIdx));
-  $('visPhoto').addEventListener('click',()=>{vis[S.sel]='photo';layoutFlow();});
-  $('visGraph').addEventListener('click',()=>{vis[S.sel]='graph';layoutFlow();});
+  $('visPhoto').addEventListener('click',()=>{vis[S.sel]='photo';reflow();});
+  $('visGraph').addEventListener('click',()=>{vis[S.sel]='graph';reflow();});
   $('editBtn').addEventListener('click',()=>enterEdit(false));
   $('doneBtn').addEventListener('click',exitEdit);
   $('startStory').addEventListener('click',()=>enterEdit(true));
