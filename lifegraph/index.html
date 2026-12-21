@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Pcn2oC2fUcMYqc3QEQAxvf5VCM1FmWW5olsJ3KF/dGI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uB5It/xTUEFSxx092psCX+h5bSfjmj7+ZD8MI9FjpuA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>인생 그래프와 책 사다리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -102,12 +102,20 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .photo img{max-width:100%;max-height:62vh;display:block}
 .photo.wait{cursor:default;color:var(--muted);font-size:.92rem;background:var(--bg)}
 .pstage{position:relative;line-height:0;max-width:100%}
-.pstage.fit img{width:100%;height:100%;max-width:none;max-height:none}
-#pinLayer{position:absolute;inset:0;pointer-events:none}
+.pstage.fit img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.pinlayer{position:absolute;inset:0;pointer-events:none}
 .pin{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--surface);background:var(--ink);color:var(--surface);font-size:.85rem;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;pointer-events:auto;box-shadow:0 1px 5px rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
 .pin::after{content:'';position:absolute;inset:-8px;border-radius:50%}
 .pin.act{background:var(--accent);z-index:1;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 35%,transparent),0 1px 5px rgba(0,0,0,.45)}
 .pin.in{animation:pop .35s ease backwards}
+.pl{position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:.72rem;font-weight:600;line-height:1;padding:4px 7px;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin[data-side="lft"] .pl{left:auto;right:calc(100% + 5px)}
+.pin[data-side="dn"] .pl{left:50%;top:calc(100% + 5px);transform:translateX(-50%)}
+.pin[data-side="up"] .pl{left:50%;top:auto;bottom:calc(100% + 5px);transform:translateX(-50%)}
+.pin[data-side="off"] .pl{display:none}
+.pin.act .pl{background:var(--ink);color:var(--surface)}
+.photo.pinning .pl{pointer-events:none}
+#vPins .pin{pointer-events:none;cursor:default}
 .photo.pinning{cursor:crosshair}
 .photo.pinning .pin{cursor:grab;touch-action:none}
 .pinpanel{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -133,7 +141,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
       <button type="button" class="btn ghost" id="startStory">앱에서 그리기</button>
     </div>
   </div>
-  <div class="photo" id="photoBox" hidden><span id="photoWait" hidden>사진을 불러오는 중입니다.</span><div class="pstage" id="photoStage" hidden><img id="photoImg" alt="손으로 그린 인생 그래프 사진" hidden><div id="pinLayer"></div></div></div>
+  <div class="photo" id="photoBox" hidden><span id="photoWait" hidden>사진을 불러오는 중입니다.</span><div class="pstage" id="photoStage" hidden><img id="photoImg" alt="손으로 그린 인생 그래프 사진" hidden><div class="pinlayer" id="pinLayer"></div></div></div>
   <div id="chartWrap" hidden><svg class="chart" id="storyChart" viewBox="0 0 358 250" role="img" aria-label="월별 이야기로 그린 인생 그래프"></svg></div>
   <div class="acts" id="photoActs" hidden>
     <button type="button" class="btn sm" id="pinBtn">핀 찍기</button>
@@ -332,7 +340,7 @@ dialog#viewer::backdrop{background:#000}
 </style>
 <dialog id="viewer" aria-label="사진 크게 보기">
   <div class="vbar"><b id="vName"></b><span class="vbtns"><button type="button" id="vRotate">회전</button><button type="button" id="vClose">닫기</button></span></div>
-  <div class="vwrap" id="vWrap"><img id="vImg" alt="손으로 그린 인생 그래프 사진"></div>
+  <div class="vwrap" id="vWrap"><div class="pstage" id="vStage"><img id="vImg" alt="손으로 그린 인생 그래프 사진"><div class="pinlayer" id="vPins"></div></div></div>
 </dialog>
 
 </main>
@@ -426,7 +434,7 @@ const thumbSig=['','','',''];
 const shown=new Set();
 let loaded=false,polling=false,drawBusy=false;
 let step=-1,editing=false,G=null,curVis='none',chipSig='',viewerIdx=-1;
-let pinEdit=false,pinSel=-1,pinSig='',dragging=false,dragEnd=0,fitKey='';
+let pinEdit=false,pinSel=-1,dragging=false,dragEnd=0,fitKey='';
 let animating=-1,animRaf=0,animTimer=0,queue=[],uncovered=false,fresh=false,lastPop=-1;
 
 function setStatus(s,text){$('status').dataset.s=s;$('statusText').textContent=text;}
@@ -559,28 +567,63 @@ function fitPhoto(){
   const key=im.naturalWidth+'x'+im.naturalHeight+'|'+aw;if(key===fitKey)return;fitKey=key;
   const k=Math.min(aw/im.naturalWidth,innerHeight*.62/im.naturalHeight,1);
   stg.style.width=Math.max(1,Math.round(im.naturalWidth*k))+'px';stg.style.height=Math.max(1,Math.round(im.naturalHeight*k))+'px';stg.classList.add('fit');
+  $('pinLayer')._sig='';
+}
+/* 크게 보기에서도 같은 틀을 쓰고, 그 위에 핀과 제목을 그린다 */
+function fitViewer(){
+  const im=$('vImg'),stg=$('vStage'),w=$('vWrap');
+  if(viewerIdx<0||!im.naturalWidth||!w.clientWidth||!w.clientHeight)return;
+  const k=Math.min(w.clientWidth/im.naturalWidth,w.clientHeight/im.naturalHeight,1);
+  stg.style.width=Math.max(1,Math.round(im.naturalWidth*k))+'px';stg.style.height=Math.max(1,Math.round(im.naturalHeight*k))+'px';stg.classList.add('fit');
+  $('vPins')._sig='';drawPins($('vPins'),viewerIdx,curAct(),false);
 }
 
 /* ---------- 사진 위 핀 ---------- */
 const PINGUIDE='사진에서 이야기할 곳을 차례로 누르면 번호가 붙습니다. 번호를 끌면 자리를 옮길 수 있습니다.';
 function turnPins(i,back){
   for(const q of S.people[i].story.pins){const x=q.x,y=q.y;if(back){q.x=y;q.y=pc(100-x);}else{q.x=pc(100-y);q.y=x;}}
-  touchStory(i);pinSig='';
+  touchStory(i);
+}
+const hitR=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+const pinLab=t=>{t=(t||'').trim();return t.length>10?t.slice(0,9)+'…':t;};
+const curAct=()=>pinEdit?pinSel:(storySteps().pinMode?step:-1);
+/* 제목 이름표 자리: 오른쪽·왼쪽·아래·위 순으로 사진 안에 들어가고 다른 핀·이름표와 겹치지 않는 곳. 없으면 숨긴다(선택된 핀은 항상 표시) */
+function placeLabels(layer,act){
+  const sr=layer.getBoundingClientRect();if(sr.width<2||sr.height<2)return false;
+  const els=[...layer.children],circ=els.map(b=>b.getBoundingClientRect()),kept=[];
+  const order=els.map((_,k)=>k);if(act>=0&&act<order.length){order.splice(act,1);order.unshift(act);}
+  for(const k of order){
+    const b=els[k],lab=b.querySelector('.pl');if(!lab)continue;
+    const pref=parseFloat(b.style.left)>55?['lft','rgt','dn','up']:['rgt','lft','dn','up'];let ok=false;
+    for(const side of pref){
+      b.dataset.side=side;const r=lab.getBoundingClientRect();
+      const inside=r.left>=sr.left+1&&r.right<=sr.right-1&&r.top>=sr.top+1&&r.bottom<=sr.bottom-1;
+      if(inside&&!kept.some(q=>hitR(q,r))&&!circ.some((c,j)=>j!==k&&hitR(c,r))){kept.push(r);ok=true;break;}
+    }
+    if(!ok){if(k===act){b.dataset.side=pref[0];kept.push(lab.getBoundingClientRect());}else b.dataset.side='off';}
+  }
+  return true;
+}
+function drawPins(layer,i,act,live){
+  const st=S.people[i].story;
+  const sig=i+'|'+pinEdit+'|'+act+'|'+st.pins.map(q=>q.x+','+q.y+','+q.t).join(';');
+  if(sig===layer._sig)return;layer.replaceChildren();
+  st.pins.forEach((q,k)=>{
+    const b=mk(live?'button':'span','pin'+(k===act?' act':''),String(k+1));
+    b.style.left=q.x+'%';b.style.top=q.y+'%';b.dataset.side=q.x>55?'lft':'rgt';
+    const t=pinLab(q.t);if(t)b.append(mk('span','pl',t));
+    if(live){
+      b.type='button';b.id='pin'+k;b.setAttribute('aria-label',(k+1)+'번 '+(q.t||'제목 없음'));
+      b.addEventListener('click',e=>{e.stopPropagation();pinTap(k);});
+      b.addEventListener('pointerdown',e=>pinDown(e,k));
+    }
+    layer.append(b);
+  });
+  layer._sig=placeLabels(layer,act)?sig:'';
 }
 function paintPins(){
   if(dragging)return;
-  const st=S.people[S.sel].story,layer=$('pinLayer'),{pinMode}=storySteps();
-  const act=pinEdit?pinSel:(pinMode?step:-1);
-  const sig=S.sel+'|'+pinEdit+'|'+act+'|'+st.pins.map(q=>q.x+','+q.y+','+q.t).join(';');
-  if(sig===pinSig)return;pinSig=sig;layer.replaceChildren();
-  st.pins.forEach((q,k)=>{
-    const b=mk('button','pin'+(k===act?' act':''),String(k+1));b.type='button';b.id='pin'+k;
-    b.style.left=q.x+'%';b.style.top=q.y+'%';
-    b.setAttribute('aria-label',(k+1)+'번 '+(q.t||'제목 없음'));
-    b.addEventListener('click',e=>{e.stopPropagation();pinTap(k);});
-    b.addEventListener('pointerdown',e=>pinDown(e,k));
-    layer.append(b);
-  });
+  drawPins($('pinLayer'),S.sel,curAct(),true);
 }
 function fillPin(){
   const pins=S.people[S.sel].story.pins;if(pinSel>=pins.length)pinSel=pins.length-1;
@@ -642,6 +685,7 @@ function openViewer(i){
   if(!imgs[i].data)return;
   viewerIdx=i;$('vImg').src=imgs[i].data;$('vName').textContent=S.people[i].name+' 님의 그래프';
   const v=$('viewer');if(v.showModal)v.showModal();else v.setAttribute('open','');
+  fitViewer();
 }
 
 /* ---------- 한 해의 흐름: 그래프 ---------- */
@@ -1099,12 +1143,13 @@ function build(){
   arm($('delPhoto'),'사진 지우기','한 번 더 누르면 지웁니다',removePhoto);
   $('rotPhoto').addEventListener('click',()=>rotatePhoto(S.sel));
   $('photoBox').addEventListener('click',photoTap);
-  $('photoImg').addEventListener('load',()=>{fitKey='';fitPhoto();});
-  addEventListener('resize',fitPhoto);
+  $('photoImg').addEventListener('load',()=>{fitKey='';fitPhoto();paintPins();});
+  $('vImg').addEventListener('load',fitViewer);
+  addEventListener('resize',()=>{fitPhoto();paintPins();fitViewer();});
   $('pinBtn').addEventListener('click',enterPins);
   $('pinDone').addEventListener('click',exitPins);
   arm($('pinDel'),'이 핀 지우기','한 번 더 누르면 지웁니다',delPin);
-  $('pinT').addEventListener('input',e=>{const q=S.people[S.sel].story.pins[pinSel];if(!pinEdit||!q)return;q.t=e.target.value.slice(0,40);storyEdited(false);});
+  $('pinT').addEventListener('input',e=>{const q=S.people[S.sel].story.pins[pinSel];if(!pinEdit||!q)return;q.t=e.target.value.slice(0,40);storyEdited(false);paintPins();});
   $('pinB').addEventListener('input',e=>{const q=S.people[S.sel].story.pins[pinSel];if(!pinEdit||!q)return;q.b=e.target.value.slice(0,600);storyEdited(false);});
   $('vClose').addEventListener('click',()=>$('viewer').close());
   $('viewer').addEventListener('close',()=>{viewerIdx=-1;});
