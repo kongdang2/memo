@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aEcRZbClzTT33hQvRrBdz7CCFFxw+xNbaxjtP5E7FnI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://vowvnkxqzmizicvubipy.supabase.co; media-src https://vowvnkxqzmizicvubipy.supabase.co; connect-src 'self' https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MdUJZ6rAibNrsvIazUDIefyygaBeFhP/g9INfZaRxQ4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob: https://vowvnkxqzmizicvubipy.supabase.co; media-src https://vowvnkxqzmizicvubipy.supabase.co; connect-src 'self' https://vowvnkxqzmizicvubipy.supabase.co; base-uri 'none'; form-action 'none'">
 <title>인생 그래프와 책 사다리</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
@@ -303,7 +303,18 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .fixcard .fh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .fixcard .fh b{color:var(--goodtx);font-size:1.02rem}
 .fixcard .fh span{font-size:.8rem;color:var(--muted)}
-.fixcard .results li{background:var(--surface)}
+.fixcard .results li{background:var(--surface);flex-wrap:nowrap}
+.fixcard .results li .txt{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cov{flex:none;width:42px;height:58px;border-radius:6px;overflow:hidden;border:1.5px dashed var(--rail);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--muted);font-size:.62rem;line-height:1.1;cursor:pointer;padding:0;position:relative}
+.cov svg{width:16px;height:16px}
+.cov.has{border:1px solid var(--line)}
+.cov img{width:100%;height:100%;object-fit:cover;display:block}
+#mview .vbtns label{cursor:pointer;border:1px solid #fff8;background:#0008;color:#fff;border-radius:8px;padding:6px 14px;min-height:44px;display:inline-flex;align-items:center}
+#mview .vbtns label[hidden]{display:none}
+#mview .vbar{gap:10px}
+#mview .vbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mview .vbtns{flex:none}
+#mview .vbtns>*{white-space:nowrap;padding:6px 11px}
 </style>
 <section class="card" aria-labelledby="h-draw">
   <div class="rowhead">
@@ -313,7 +324,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
   <div class="fixcard" id="fixCard" hidden>
     <div class="fh"><b>확정된 결과</b><span id="fixAt"></span></div>
     <ul class="results" id="fixList"></ul>
-    <p class="hint" style="font-size:.82rem">사다리를 다시 만들어 타도 이 결과는 그대로 남습니다. 바꾸려면 새 사다리를 모두 탄 뒤 ‘이 결과로 확정’을 누르세요.</p>
+    <p class="hint" style="font-size:.82rem">오른쪽 칸을 누르면 선물한 책 표지 사진을 올릴 수 있습니다. 사다리를 다시 만들어 타도 이 결과는 그대로 남습니다. 바꾸려면 새 사다리를 모두 탄 뒤 ‘이 결과로 확정’을 누르세요.</p>
   </div>
   <div id="ladNone" style="display:flex;flex-direction:column;gap:12px">
     <p class="hint">그래프를 다 공유한 뒤에 만드세요. 네 사람이 책을 줄 상대를 한 명씩 받고, 자기 자신은 절대 나오지 않습니다.</p>
@@ -367,7 +378,7 @@ dialog#viewer::backdrop{background:#000}
   <div class="vwrap" id="vWrap"><div class="pstage" id="vStage"><img id="vImg" alt="손으로 그린 인생 그래프 사진"><div class="pinlayer" id="vPins"></div></div></div>
 </dialog>
 <dialog id="mview" aria-label="첨부 사진 크게 보기">
-  <div class="vbar"><b id="mName"></b><span class="vbtns"><button type="button" id="mClose">닫기</button></span></div>
+  <div class="vbar"><b id="mName"></b><span class="vbtns"><label id="mRep" hidden>바꾸기<input type="file" id="mRepF" accept="image/*" hidden></label><button type="button" id="mDel" hidden>지우기</button><button type="button" id="mClose">닫기</button></span></div>
   <div class="vwrap"><img id="mImg" alt="첨부 사진"></div>
 </dialog>
 
@@ -434,7 +445,7 @@ const PINMAX=10;
 const pc=v=>{v=Number(v);return Number.isFinite(v)?Math.round(Math.max(0,Math.min(100,v))*10)/10:50;};
 const pin01=v=>pc(Math.max(3,Math.min(97,v)));
 function normStory(d){
-  const o={events:[],close:{t:'',b:''},mode:'level',pins:[]};
+  const o={events:[],close:{t:'',b:''},mode:'level',pins:[],cover:''};
   if(!d||typeof d!=='object')return o;
   if(d.mode==='delta')o.mode='delta';
   if(Array.isArray(d.events))for(const x of d.events.slice(0,20)){
@@ -443,6 +454,7 @@ function normStory(d){
     o.events.push({s,e,v:cint(x.v,-5,5,0),t:str(x.t,40),b:str(x.b,600),m:medM(x),u:okUrl(x.u)});
   }
   if(d.close&&typeof d.close==='object'){o.close.t=str(d.close.t,40);o.close.b=str(d.close.b,1200);}
+  o.cover=typeof d.cover==='string'&&MRE.test(d.cover)&&/\.jpg$/.test(d.cover)?d.cover:'';
   if(Array.isArray(d.pins))for(const x of d.pins.slice(0,PINMAX)){
     if(!x||typeof x!=='object')continue;
     o.pins.push({x:pc(x.x),y:pc(x.y),t:str(x.t,40),b:str(x.b,600),m:medM(x),u:okUrl(x.u)});
@@ -504,7 +516,13 @@ let pinEdit=false,pinSel=-1,dragging=false,dragEnd=0,fitKey='';
 let curView='graph',navBusy=false;
 let animating=-1,animRaf=0,animTimer=0,queue=[],uncovered=false,fresh=false,lastPop=-1;
 
-function setStatus(s,text){$('status').dataset.s=s;$('statusText').textContent=text;}
+/* 안내(실패·완료)는 몇 초 동안 자동 저장 문구에 덮이지 않게 한다 */
+let holdUntil=0;
+function setStatus(s,text){
+  if(text===SAVED&&Date.now()<holdUntil)return;
+  if(text!==SAVED&&(s==='fail'||s==='ok'))holdUntil=Date.now()+4500;else if(s==='wait')holdUntil=0;
+  $('status').dataset.s=s;$('statusText').textContent=text;
+}
 const SAVED='저장됐습니다. 네 사람이 같은 내용을 봅니다.', SAVEFAIL='저장하지 못했습니다. 인터넷 연결을 확인해 주세요. 연결되면 다시 저장합니다.';
 
 /* ---------- 저장과 동기화 ---------- */
@@ -556,6 +574,7 @@ async function poll(){
       if(at!==S.drawAt){S.drawAt=at;S.draw=normDraw(d.draw);shown.clear();stopAnim();uncovered=false;fresh=!first;renderLadder();}
     }
     if(!fixBusy){const fa=typeof d.fixed_at==='string'?d.fixed_at:null;if(fa!==S.fixedAt||first){S.fixedAt=fa;S.fixed=normFixed(d.fixed);paintFixed();}}
+    paintFixed();
     if(first){loaded=true;setStatus('ok','연결됐습니다. 네 사람이 같은 내용을 봅니다.');}
     else if($('status').dataset.s==='fail')setStatus('ok','다시 연결됐습니다.');
     renderAll();
@@ -708,7 +727,9 @@ function mediaBlock(item){
   if(item.u){const a=mk('a','btn ghost sm','영상 링크 열기');a.href=item.u;a.target='_blank';a.rel='noopener noreferrer';w.append(a);}
   return w;
 }
-function openMedia(url,t){
+let coverOf=-1;
+function openMedia(url,t,cov){
+  coverOf=Number.isInteger(cov)?cov:-1;$('mRep').hidden=coverOf<0;$('mDel').hidden=coverOf<0;
   $('mImg').src=url;$('mName').textContent=t||'첨부 사진';
   const v=$('mview');if(v.showModal)v.showModal();else v.setAttribute('open','');
   navPush('media');
@@ -1205,11 +1226,12 @@ const drawResult=()=>S.draw?[0,1,2,3].map(i=>S.draw.bottoms[endOf(S.draw.rungs,i
 function paintFixed(){
   const f=S.fixed,card=$('fixCard');card.hidden=!f;
   if(f){
-    const ul=$('fixList'),sig=f.join()+'|'+S.people.map(p=>p.name).join();
+    const ul=$('fixList'),sig=f.join()+'|'+S.people.map(p=>p.name+'/'+p.story.cover).join();
     if(ul.dataset.sig!==sig){
       ul.dataset.sig=sig;ul.replaceChildren();
       f.forEach((to,i)=>{const li=document.createElement('li');li.style.setProperty('--pc',CV[i]);li.style.animation='none';
-        li.append(mk('span','who',S.people[i].name),mk('span','arrow','→'),mk('b',null,S.people[to].name),mk('span',null,'님에게 책을 줍니다'));ul.append(li);});
+        const tx=mk('span','txt');tx.append(mk('span','who',S.people[i].name),mk('span','arrow','→'),mk('b',null,S.people[to].name),mk('span',null,'님에게 책을 줍니다'));
+        li.append(tx,coverBox(i));ul.append(li);});
     }
     let t='';try{if(S.fixedAt&&S.fixedAt!=='local'){const d=new Date(S.fixedAt);t=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' 확정';}}catch(e){}
     $('fixAt').textContent=t;
@@ -1218,6 +1240,37 @@ function paintFixed(){
   $('fixBtn').hidden=!(all&&r&&(!f||r.join()!==f.join()));
   $('sameHint').hidden=!(all&&r&&f&&r.join()===f.join());
   $('redraw').classList.toggle('ghost',!(all&&f&&r&&r.join()===f.join()));
+}
+/* 선물한 책 표지: 주는 사람의 이야기 데이터에 cover(전용 보관함의 jpg 경로)로 둔다 */
+async function setCover(i,file){
+  if(!file||!loaded)return;
+  if(!(file.type||'').startsWith('image/')){setStatus('fail','표지는 사진 파일만 올릴 수 있습니다.');return;}
+  if(mediaBusy){setStatus('wait','다른 사진을 올리는 중입니다. 끝난 뒤 다시 눌러 주세요.');return;}
+  mediaBusy=true;setStatus('wait','책 표지를 올리는 중입니다.');
+  try{
+    const path=CODE+'/'+i+'/'+rid()+'.jpg';
+    await putObj(path,dataBlob(await shrink(file)),'image/jpeg');
+    const st=S.people[i].story,old=st.cover;st.cover=path;touchStory(i);if(old)delObj(old);
+    setStatus('ok',S.people[i].name+'님이 선물한 책 표지를 올렸습니다.');
+    if($('mview').open&&coverOf===i)mediaUrl(path).then(u=>{$('mImg').src=u;}).catch(()=>{});
+  }catch(e){setStatus('fail','표지를 올리지 못했습니다. 다른 사진으로 다시 시도해 주세요.');}
+  mediaBusy=false;paintFixed();
+}
+function delCover(i){
+  const st=S.people[i].story,old=st.cover;if(!old)return;
+  st.cover='';touchStory(i);delObj(old);$('mview').close();paintFixed();setStatus('ok','책 표지를 지웠습니다.');
+}
+function coverBox(i){
+  const c=S.people[i].story.cover;
+  if(c){
+    const b=mk('button','cov has');b.type='button';b.setAttribute('aria-label',S.people[i].name+'님이 선물한 책 표지 크게 보기');
+    mediaUrl(c).then(u=>{const im=document.createElement('img');im.alt='';im.src=u;b.replaceChildren(im);b.onclick=()=>openMedia(u,S.people[i].name+'님이 선물한 책',i);}).catch(()=>{b.textContent='!';});
+    return b;
+  }
+  const lab=mk('label','cov');lab.innerHTML=BOOK;lab.append(mk('span',null,'표지'));lab.setAttribute('aria-label',S.people[i].name+'님이 선물한 책 표지 올리기');
+  const f=document.createElement('input');f.type='file';f.accept='image/*';f.hidden=true;f.id='cov'+i;
+  f.addEventListener('change',()=>{const file=f.files&&f.files[0];f.value='';setCover(i,file);});
+  lab.append(f);return lab;
 }
 async function fixDraw(){
   const r=normFixed(drawResult());if(!r||!loaded)return;
@@ -1353,6 +1406,8 @@ function build(){
   $('vClose').addEventListener('click',()=>$('viewer').close());
   $('viewer').addEventListener('close',()=>{viewerIdx=-1;navDrop('viewer');});
   $('mClose').addEventListener('click',()=>$('mview').close());
+  $('mRepF').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(coverOf>=0)setCover(coverOf,file);});
+  arm($('mDel'),'지우기','한 번 더',()=>{if(coverOf>=0)delCover(coverOf);});
   $('mview').addEventListener('close',()=>{$('mImg').removeAttribute('src');navDrop('media');});
   $('vRotate').addEventListener('click',()=>rotatePhoto(viewerIdx));
   $('visPhoto').addEventListener('click',()=>{vis[S.sel]='photo';reflow();});
